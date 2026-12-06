@@ -133,7 +133,7 @@ export default function BookingsOverviewPage({ searchParams }: PageProps<"/brone
   return (
     <main className="flex flex-col gap-6 p-8">
       <h1 className="text-2xl font-semibold">Broneeringud</h1>
-      <Suspense fallback={<p>Laadin…</p>}>
+      <Suspense fallback={<p>Laen…</p>}>
         <Week searchParams={searchParams} />
       </Suspense>
     </main>

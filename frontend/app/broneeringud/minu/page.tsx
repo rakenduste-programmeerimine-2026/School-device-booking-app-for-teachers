@@ -108,7 +108,7 @@ export default function MyBookingsPage() {
         Avalehele
       </Link>
       <h1 className="text-2xl font-semibold">Minu broneeringud</h1>
-      <Suspense fallback={<p>Laadin…</p>}>
+      <Suspense fallback={<p>Laen…</p>}>
         <MyBookings />
       </Suspense>
     </main>

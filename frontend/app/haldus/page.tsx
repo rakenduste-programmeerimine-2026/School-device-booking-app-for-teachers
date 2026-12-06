@@ -292,7 +292,7 @@ export default function AdminPage({ searchParams }: PageProps<"/haldus">) {
       <Link href="/haldus/ajalugu" className="underline">
         Broneeringute muudatuste ajalugu
       </Link>
-      <Suspense fallback={<p>Laadin…</p>}>
+      <Suspense fallback={<p>Laen…</p>}>
         <Admin searchParams={searchParams} />
       </Suspense>
     </main>

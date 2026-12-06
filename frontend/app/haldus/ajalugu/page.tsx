@@ -128,7 +128,7 @@ export default function HistoryPage({ searchParams }: PageProps<"/haldus/ajalugu
         Haldusesse
       </Link>
       <h1 className="text-2xl font-semibold">Broneeringute muudatuste ajalugu</h1>
-      <Suspense fallback={<p>Laadin…</p>}>
+      <Suspense fallback={<p>Laen…</p>}>
         <History searchParams={searchParams} />
       </Suspense>
     </main>

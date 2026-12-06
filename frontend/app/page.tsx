@@ -92,7 +92,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         Minu broneeringud
       </Link>
       <h1 className="text-2xl font-semibold">Broneeri seade</h1>
-      <Suspense fallback={<p>Laadin seadmeid…</p>}>
+      <Suspense fallback={<p>Laen seadmeid…</p>}>
         <Picker searchParams={searchParams} />
       </Suspense>
       <RefreshOnBookingChange />
