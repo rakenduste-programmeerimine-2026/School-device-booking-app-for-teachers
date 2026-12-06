@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { SubmitButton } from "../submit-button";
 
 async function signInWithGoogle() {
   "use server";
@@ -31,9 +32,12 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         <LoginError searchParams={searchParams} />
       </Suspense>
       <form action={signInWithGoogle}>
-        <button className="rounded bg-black px-4 py-2 text-white dark:bg-white dark:text-black">
+        <SubmitButton
+          pendingText="Suunan Google’isse…"
+          className="rounded bg-black px-4 py-2 text-white disabled:opacity-50 dark:bg-white dark:text-black"
+        >
           Logi sisse Google’iga
-        </button>
+        </SubmitButton>
       </form>
     </main>
   );

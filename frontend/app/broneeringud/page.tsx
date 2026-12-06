@@ -62,7 +62,7 @@ async function Week({ searchParams }: Pick<PageProps<"/broneeringud">, "searchPa
   const sunday = days[6];
 
   const supabase = await createClient();
-  const [{ data: bookings }, { data: periods }] = await Promise.all([
+  const [{ data: bookings, error: bookingsError }, { data: periods, error: periodsError }] = await Promise.all([
     supabase
       .from("bookings")
       .select("id, quantity, starts_at, ends_at, device_types(name), booking_series(profile_names(full_name))")
@@ -77,6 +77,8 @@ async function Week({ searchParams }: Pick<PageProps<"/broneeringud">, "searchPa
       .lte("starts_on", sunday)
       .gte("ends_on", monday),
   ]);
+  // An empty week would look like "no bookings"; app/error.tsx explains a failed load instead.
+  if (bookingsError ?? periodsError) throw bookingsError ?? periodsError;
 
   return (
     <>
@@ -131,7 +133,7 @@ export default function BookingsOverviewPage({ searchParams }: PageProps<"/brone
   return (
     <main className="flex flex-col gap-6 p-8">
       <h1 className="text-2xl font-semibold">Broneeringud</h1>
-      <Suspense>
+      <Suspense fallback={<p>Laadin…</p>}>
         <Week searchParams={searchParams} />
       </Suspense>
     </main>
