@@ -70,6 +70,9 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
   // A full-year preview is long, so by default only the dates that need a decision are shown.
   const [onlyConflicts, setOnlyConflicts] = useState(true);
   const successRef = useRef<HTMLParagraphElement>(null);
+  const summaryRef = useRef<HTMLParagraphElement>(null);
+  // Set by a conflict edit: the re-check rebuilds or hides the edited row, so focus moves to the summary.
+  const focusSummary = useRef(false);
   // Edits re-check at once, so a slower older answer must not overwrite a newer one.
   const lastRequest = useRef(0);
 
@@ -81,6 +84,11 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
   useEffect(() => {
     if (seriesSize > 0) successRef.current?.focus();
   }, [seriesSize]);
+
+  useEffect(() => {
+    if (preview && focusSummary.current) summaryRef.current?.focus();
+    focusSummary.current = false;
+  }, [preview]);
 
   // Any change makes the old preview stale; commit must only ever send previewed dates.
   function changed() {
@@ -154,6 +162,7 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
       setPreview(null);
       return setError("Kõik kuupäevad on vahele jäetud.");
     }
+    focusSummary.current = true;
     runPreview(dates);
   }
 
@@ -199,7 +208,7 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
   const conflictCount = preview?.rows.filter((r) => r.has_conflict).length ?? 0;
   const showOnlyConflicts = onlyConflicts && conflictCount > 0;
 
-  // Conflict fields apply on blur; Enter applies them too, so the table works from the keyboard.
+  // Conflict fields apply on blur; Enter applies them too, and focus then lands on the summary.
   const blurOnEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") e.currentTarget.blur();
   };
@@ -387,7 +396,7 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
       {preview && (
         <section className="flex flex-col gap-2">
           <h2 className="text-xl font-semibold">Eelvaade</h2>
-          <p>
+          <p ref={summaryRef} tabIndex={-1}>
             {preview.rows.length} kuupäeva, neist {conflictCount} konfliktiga.
           </p>
           {conflictCount > 0 && (

@@ -97,7 +97,9 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims) redirect("/login");
   // Same check as the admin actions, so the page and the actions follow the allow-list together.
-  const { data: isAdmin } = await supabase.rpc("is_admin");
+  const { data: isAdmin, error: isAdminError } = await supabase.rpc("is_admin");
+  // A failed check must not look like "not an admin" and send the admin home.
+  if (isAdminError) throw isAdminError;
   if (!isAdmin) redirect("/");
 
   const results = await Promise.all([

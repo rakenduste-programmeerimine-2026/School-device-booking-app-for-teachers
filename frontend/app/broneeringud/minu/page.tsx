@@ -72,7 +72,9 @@ async function MyBookings() {
   await connection();
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
-  const { data: isAdmin } = await supabase.rpc("is_admin");
+  const { data: isAdmin, error: isAdminError } = await supabase.rpc("is_admin");
+  // A failed check must not look like "not an admin" and hide other teachers' bookings.
+  if (isAdminError) throw isAdminError;
 
   const [rows, { data: lessons, error: lessonsError }] = await Promise.all([
     loadBookings(supabase, isAdmin ? null : claims!.claims.sub),
