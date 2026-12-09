@@ -184,6 +184,9 @@ Seadistab inimene (saladusi ei commit'ita):
 
 Kontroll pärast deploy'd: logi Google'iga sisse, tee üksik- ja sarjabroneering, muuda ja kustuta broneeringuid, ava `/haldus` ja `/broneeringud`.
 
+## Demo
+Demo käik ja andmete lähtestamine on failis `docs/demo-script.md`. Lühidalt: `supabase db reset`, seejärel `supabase db query --local -f supabase/demo-seed.sql`. Pärast lähtestamist lisa admini ja õpetaja e-post uuesti `allowed_emails` tabelisse.
+
 ## Testid
 Käivita repo juurkaustast, kui kohalik Supabase töötab (`supabase start`):
 - `supabase test db`: pgTAP testid kaustas `supabase/tests` (mahutavus, poolavatud vahemikud, õigused ja RLS, ajalugu, ligipääsu äravõtmine). `integrity.test.sql` kontrollib kõiki andmebaasi funktsioone korraga (tühi `search_path`, `PUBLIC` ei saa käivitada, kirjutavad funktsioonid on `SECURITY DEFINER`) ja et iga broneeringu muudatus annab ajalukku täpselt ühe rea.
