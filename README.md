@@ -112,17 +112,6 @@ Probleemid:
 - Õppeaasta 2026-09-01 kuni 2027-06-05 ning vaheajad: sügisvaheaeg 2026-10-26 kuni 2026-11-01, jõuluvaheaeg 2026-12-23 kuni 2027-01-02, kevadvaheaeg 2027-03-22 kuni 2027-03-28.
 - Koolitunnid 1–8: 08:15–09:00, 09:10–09:55, 10:05–10:50, 11:00–11:45, 12:15–13:00, 13:10–13:55, 14:05–14:50, 15:00–15:45.
 
-### Aasta demoandmed
-Fail `supabase/year-seed.sql` lisab neli väljamõeldud õpetajat (`@example.com`) ja nende broneeringud kogu õppeaastaks, et ülevaade, saadavus ja muudatuste ajalugu poleks demos tühjad. Broneeringud tehakse samade funktsioonidega mis rakenduses, nii et mahu kontroll kehtib ja ajalugu näitab, kes broneeringu tegi, muutis või kustutas. Näiteks teisipäeviti 2. tunnis on sülearvuteid vaba 2 / 30. Esmaspäeviti ja kolmapäeviti on sülearvutid vabad, nii et demo stsenaariumi (`docs/demo-script.md`) numbrid kehtivad edasi.
-
-`supabase db reset` seda faili ei lae, et testid saaksid tühja broneeringute tabeli. Lae see kord pärast `db reset`'i ja `demo-seed.sql`'i (see kustutab kõik broneeringud), Git Bashis repo juurkaustast:
-
-```bash
-docker exec -i supabase_db_School-device-booking-app-for-teachers psql -U postgres -q -v ON_ERROR_STOP=1 < supabase/year-seed.sql
-```
-
-Teist korda laadimine annab vea, sest samad e-postid on juba lubatud. Alusta uuesti `supabase db reset`'iga. Pilootandmed päris nimedega (`supabase/pilot-seed.sql`) ja Studio SQL-i märkmed (`supabase/snippets/`) on `.gitignore`'is ega lähe repo'sse.
-
 ## Rakendus
 
 ### Seadme ja koguse valik (avaleht)
