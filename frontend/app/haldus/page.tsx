@@ -116,7 +116,7 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
       {/* Sticky because the forms are far down the page and the error would scroll out of view. */}
       {typeof error === "string" && (
         <p role="alert" className="sticky top-0 z-10 border border-red-600 bg-background p-2 text-red-600">
-          {errorMessages[error] ?? errorMessages.default}
+          {Object.hasOwn(errorMessages, error) ? errorMessages[error] : errorMessages.default}
         </p>
       )}
 
