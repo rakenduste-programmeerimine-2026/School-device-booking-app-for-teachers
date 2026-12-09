@@ -9,7 +9,7 @@ Kestus umbes 10 minutit. Piloodi test kontaktisikuga on eraldi fail: `pilot-scri
 3. Lähtesta andmed (demo algab alati samast seisust):
    ```
    supabase db reset
-   supabase db query --local -f supabase/demo-seed.sql
+   Get-Content -Raw supabase/demo-seed.sql | docker exec -i supabase_db_School-device-booking-app-for-teachers psql -U postgres -v ON_ERROR_STOP=1 -q
    ```
    Teise käsu järel on baasis ainult üks broneering: 20 sülearvutit 30-st järgmisel esmaspäeval, 2. tunnil (katsekasutaja "Katsebroneering"). Admini ja õpetaja `allowed_emails` read tuleb pärast `db reset` käsku uuesti lisada.
 4. Käivita rakendus (`cd frontend && npm run dev`) ja ava `http://127.0.0.1:3000`.
