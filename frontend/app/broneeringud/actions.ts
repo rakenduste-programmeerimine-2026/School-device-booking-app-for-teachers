@@ -109,9 +109,15 @@ export async function createBooking(_prev: BookingState, formData: FormData): Pr
     return { error: "Vali kuupäev ja ajad." };
   }
 
+  // Number("abc") is NaN and 1.5 is not a whole device: refuse both before they reach the database.
+  const deviceTypeId = Number(field("deviceTypeId"));
+  const quantity = Number(field("quantity") || 1);
+  if (!Number.isInteger(deviceTypeId)) return { error: errorMessages.device_type_not_found };
+  if (!Number.isInteger(quantity) || quantity < 1) return { error: errorMessages.invalid_quantity };
+
   const { error } = await supabase.rpc("create_booking", {
-    p_device_type_id: Number(field("deviceTypeId")),
-    p_quantity: Number(field("quantity") || 1),
+    p_device_type_id: deviceTypeId,
+    p_quantity: quantity,
     p_starts_at: startsAt,
     p_ends_at: endsAt,
   });
@@ -137,6 +143,9 @@ export async function updateBookings(
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims) return { error: errorMessages.not_authenticated };
+  if (change.quantity !== undefined && (!Number.isInteger(change.quantity) || change.quantity < 1)) {
+    return { error: errorMessages.invalid_quantity };
+  }
 
   const { data, error } = await supabase.rpc("update_bookings", {
     p_booking_id: bookingId,
