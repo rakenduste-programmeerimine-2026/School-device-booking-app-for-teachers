@@ -12,7 +12,11 @@ async function Form() {
   await connection();
   const supabase = await createClient();
   const today = todayInTallinn();
-  const [{ data: devices }, { data: lessons }, { data: schoolYear }] = await Promise.all([
+  const [
+    { data: devices, error: devicesError },
+    { data: lessons, error: lessonsError },
+    { data: schoolYear, error: schoolYearError },
+  ] = await Promise.all([
     supabase.from("device_types").select("id, name, total_quantity").is("archived_at", null).order("name"),
     supabase.from("lesson_periods").select("id, lesson_number, starts_time, ends_time").order("lesson_number"),
     // The current school year, or the next one once the current one has ended.
@@ -24,13 +28,18 @@ async function Form() {
       .limit(1)
       .maybeSingle(),
   ]);
+  // An empty list would look like "no devices"; app/error.tsx explains a failed load instead.
+  const loadError = devicesError ?? lessonsError ?? schoolYearError;
+  if (loadError) throw loadError;
+  if (!devices?.length) return <p>Broneeritavaid seadmeid pole.</p>;
   if (!schoolYear) return <p>Õppeaasta pole veel seadistatud.</p>;
 
-  const { data: periods } = await supabase
+  const { data: periods, error: periodsError } = await supabase
     .from("non_teaching_periods")
     .select("id, name, starts_on, ends_on")
     .eq("school_year_id", schoolYear.id)
     .order("starts_on");
+  if (periodsError) throw periodsError;
 
   return (
     <SeriesForm
@@ -47,7 +56,7 @@ export default function SeriesPage() {
   return (
     <main className="p-8">
       <h1 className="mb-4 text-2xl font-semibold">Korduv broneering</h1>
-      <Suspense>
+      <Suspense fallback={<p>Laen…</p>}>
         <Form />
       </Suspense>
     </main>

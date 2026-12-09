@@ -8,6 +8,5 @@
 .env.*.local
 .env
 
-# Studio's saved SQL snippets and pilot data with real names stay on each machine
-snippets/
+# Pilot data with real names stays on each machine (Studio snippets: root .gitignore)
 pilot-seed.sql

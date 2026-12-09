@@ -53,15 +53,17 @@ async function Picker({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
   const end = /^\d{2}:\d{2}$/.test(firstValue(params.end)) ? firstValue(params.end) : "";
 
   const supabase = await createClient();
-  const { data: lessons } = await supabase
+  const { data: lessons, error: lessonsError } = await supabase
     .from("lesson_periods")
     .select("lesson_number, starts_time, ends_time")
     .order("lesson_number");
 
-  const { data: devices } =
+  const { data: devices, error: devicesError } =
     date && start && end && start < end
       ? await supabase.rpc("device_availability", { p_date: date, p_starts: start, p_ends: end })
-      : { data: [] };
+      : { data: [], error: null };
+  // An empty list would look like "no devices"; app/error.tsx explains a failed load instead.
+  if (lessonsError ?? devicesError) throw lessonsError ?? devicesError;
 
   return (
     <DevicePicker
@@ -90,7 +92,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         Minu broneeringud
       </Link>
       <h1 className="text-2xl font-semibold">Broneeri seade</h1>
-      <Suspense>
+      <Suspense fallback={<p>Laen…</p>}>
         <Picker searchParams={searchParams} />
       </Suspense>
       <RefreshOnBookingChange />

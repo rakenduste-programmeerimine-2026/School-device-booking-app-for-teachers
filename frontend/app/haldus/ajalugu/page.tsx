@@ -57,7 +57,9 @@ async function History({ searchParams }: Pick<PageProps<"/haldus/ajalugu">, "sea
   const { data: claims } = await supabase.auth.getClaims();
   if (!claims) redirect("/login");
   // Same check as the admin actions, so the page and the actions follow the allow-list together.
-  const { data: isAdmin } = await supabase.rpc("is_admin");
+  const { data: isAdmin, error: isAdminError } = await supabase.rpc("is_admin");
+  // A failed check must not look like "not an admin" and send the admin home.
+  if (isAdminError) throw isAdminError;
   if (!isAdmin) redirect("/");
 
   // Ordered by id, not changed_at: id follows the order rows were written, and a single id
@@ -70,10 +72,12 @@ async function History({ searchParams }: Pick<PageProps<"/haldus/ajalugu">, "sea
   if (typeof before === "string" && /^\d+$/.test(before)) query = query.lt("id", Number(before));
 
   // Archived devices are included so history of their old bookings still shows the name.
-  const [{ data: changes }, { data: devices }] = await Promise.all([
+  const [{ data: changes, error: changesError }, { data: devices, error: devicesError }] = await Promise.all([
     query,
     supabase.from("device_types").select("id, name"),
   ]);
+  // An empty list would look like "no changes"; app/error.tsx explains a failed load instead.
+  if (changesError ?? devicesError) throw changesError ?? devicesError;
   const deviceNames = new Map((devices ?? []).map((d) => [d.id, d.name]));
 
   if (!changes?.length) return <p className="text-gray-500">Muudatusi pole</p>;
@@ -126,7 +130,7 @@ export default function HistoryPage({ searchParams }: PageProps<"/haldus/ajalugu
         Haldusesse
       </Link>
       <h1 className="text-2xl font-semibold">Broneeringute muudatuste ajalugu</h1>
-      <Suspense>
+      <Suspense fallback={<p>Laen…</p>}>
         <History searchParams={searchParams} />
       </Suspense>
     </main>

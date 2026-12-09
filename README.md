@@ -112,13 +112,13 @@ Probleemid:
 - Õppeaasta 2026-09-01 kuni 2027-06-05 ning vaheajad: sügisvaheaeg 2026-10-26 kuni 2026-11-01, jõuluvaheaeg 2026-12-23 kuni 2027-01-02, kevadvaheaeg 2027-03-22 kuni 2027-03-28.
 - Koolitunnid 1–8: 08:15–09:00, 09:10–09:55, 10:05–10:50, 11:00–11:45, 12:15–13:00, 13:10–13:55, 14:05–14:50, 15:00–15:45.
 
-### Demoandmed
-Fail `supabase/demo-seed.sql` lisab neli väljamõeldud õpetajat (`@example.com`) ja nende broneeringud kogu õppeaastaks, et ülevaade, saadavus ja muudatuste ajalugu poleks demos tühjad. Broneeringud tehakse samade funktsioonidega mis rakenduses, nii et mahu kontroll kehtib ja ajalugu näitab, kes broneeringu tegi, muutis või kustutas. Näiteks teisipäeviti 2. tunnis on sülearvuteid vaba 2 / 30.
+### Aasta demoandmed
+Fail `supabase/year-seed.sql` lisab neli väljamõeldud õpetajat (`@example.com`) ja nende broneeringud kogu õppeaastaks, et ülevaade, saadavus ja muudatuste ajalugu poleks demos tühjad. Broneeringud tehakse samade funktsioonidega mis rakenduses, nii et mahu kontroll kehtib ja ajalugu näitab, kes broneeringu tegi, muutis või kustutas. Näiteks teisipäeviti 2. tunnis on sülearvuteid vaba 2 / 30. Esmaspäeviti ja kolmapäeviti on sülearvutid vabad, nii et demo stsenaariumi (`docs/demo-script.md`) numbrid kehtivad edasi.
 
-`supabase db reset` seda faili ei lae, et testid saaksid tühja broneeringute tabeli. Lae see kord pärast `db reset`'i (Git Bashis, repo juurkaustast):
+`supabase db reset` seda faili ei lae, et testid saaksid tühja broneeringute tabeli. Lae see kord pärast `db reset`'i ja `demo-seed.sql`'i (see kustutab kõik broneeringud), Git Bashis repo juurkaustast:
 
 ```bash
-docker exec -i supabase_db_School-device-booking-app-for-teachers psql -U postgres -q -v ON_ERROR_STOP=1 < supabase/demo-seed.sql
+docker exec -i supabase_db_School-device-booking-app-for-teachers psql -U postgres -q -v ON_ERROR_STOP=1 < supabase/year-seed.sql
 ```
 
 Teist korda laadimine annab vea, sest samad e-postid on juba lubatud. Alusta uuesti `supabase db reset`'iga. Pilootandmed päris nimedega (`supabase/pilot-seed.sql`) ja Studio SQL-i märkmed (`supabase/snippets/`) on `.gitignore`'is ega lähe repo'sse.
@@ -194,6 +194,9 @@ Seadistab inimene (saladusi ei commit'ita):
 5. Vercel'i keskkonnamuutujad (Preview): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` ja `NEXT_PUBLIC_SITE_URL`. Viimane on rakenduse avalik aadress ilma lõpu kaldkriipsuta ja see sisse ehitatakse build'i ajal, seega kasuta püsivat aadressi (näiteks haru domeen), mitte iga deploy'i unikaalset linki.
 
 Kontroll pärast deploy'd: logi Google'iga sisse, tee üksik- ja sarjabroneering, muuda ja kustuta broneeringuid, ava `/haldus` ja `/broneeringud`.
+
+## Demo
+Demo käik (5 minutit) on failis `docs/demo-script.md`. Käivita Supabase ja rakendus ühe käsuga: `./scripts/start-demo.ps1` (PowerShell). Lipp `-Reset -Admin <e-post> -Teacher <e-post>` lähtestab andmed ja lubab e-postid.
 
 ## Testid
 Käivita repo juurkaustast, kui kohalik Supabase töötab (`supabase start`):

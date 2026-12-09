@@ -58,8 +58,8 @@ export function BookingForm({ devices, lessons }: { devices: Device[]; lessons: 
       )}
       {state.error && <p role="alert" className="text-red-600">{state.error}</p>}
       {state.success && <p role="status" className="text-green-700">Broneering tehtud.</p>}
-      <button disabled={pending} className="rounded bg-black px-4 py-2 text-white dark:bg-white dark:text-black">
-        Broneeri
+      <button disabled={pending} className="rounded bg-black px-4 py-2 text-white disabled:opacity-50 dark:bg-white dark:text-black">
+        {pending ? "Broneerin…" : "Broneeri"}
       </button>
     </form>
   );
