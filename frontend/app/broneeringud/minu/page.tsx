@@ -72,12 +72,15 @@ async function MyBookings() {
   await connection();
   const supabase = await createClient();
   const { data: claims } = await supabase.auth.getClaims();
-  const { data: isAdmin } = await supabase.rpc("is_admin");
+  const { data: isAdmin, error: isAdminError } = await supabase.rpc("is_admin");
+  // A failed check must not look like "not an admin" and hide other teachers' bookings.
+  if (isAdminError) throw isAdminError;
 
-  const [rows, { data: lessons }] = await Promise.all([
+  const [rows, { data: lessons, error: lessonsError }] = await Promise.all([
     loadBookings(supabase, isAdmin ? null : claims!.claims.sub),
     supabase.from("lesson_periods").select("id, lesson_number, starts_time, ends_time").order("lesson_number"),
   ]);
+  if (lessonsError) throw lessonsError;
   const seriesList = groupBySeries(rows);
 
   return (
@@ -107,7 +110,7 @@ export default function MyBookingsPage() {
         Avalehele
       </Link>
       <h1 className="text-2xl font-semibold">Minu broneeringud</h1>
-      <Suspense>
+      <Suspense fallback={<p>Laen…</p>}>
         <MyBookings />
       </Suspense>
     </main>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteBookings, updateBookings, type Scope } from "../actions";
 
@@ -53,6 +53,14 @@ export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; l
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
+  // Which request is running, so the right button says what is happening.
+  const [running, setRunning] = useState<"save" | "delete">("save");
+  const panelHeading = useRef<HTMLHeadingElement>(null);
+
+  // The panel opens below a long table; move focus there so keyboard users land in it.
+  useEffect(() => {
+    panelHeading.current?.focus();
+  }, [anchor]);
 
   const single = series.totalQuantity === 1;
   const upcoming = series.bookings.filter((b) => !b.isPast);
@@ -102,6 +110,7 @@ export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; l
     if (time === "free" && (!start || !end)) {
       return setError("Sisesta vaba aja algus ja lõpp.");
     }
+    setRunning("save");
     startTransition(async () => {
       const result = await updateBookings(anchor!.id, scope, change, scope === "selected" ? selected : undefined);
       if (result.conflicts) {
@@ -117,6 +126,7 @@ export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; l
 
   function remove() {
     if (!window.confirm(`Kas kustutada ${affectedCount()} broneeringut? Seda ei saa tagasi võtta.`)) return;
+    setRunning("delete");
     startTransition(async () => {
       const result = await deleteBookings(anchor!.id, scope, scope === "selected" ? selected : undefined);
       if (result.error) setError(result.error);
@@ -199,7 +209,9 @@ export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; l
                 </td>
                 <td className="pr-4">
                   {b.quantity}
-                  {conflicts.has(b.id) && <span className="ml-2 text-red-600">vabu {conflicts.get(b.id)}</span>}
+                  {conflicts.has(b.id) && (
+                    <span className="ml-2 text-red-600">konflikt, vabu {conflicts.get(b.id)}</span>
+                  )}
                 </td>
                 <td>
                   {/* Teachers never see an edit control on a past booking; admins may correct one. */}
@@ -222,7 +234,7 @@ export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; l
 
         {anchor && (
           <section className="flex flex-col gap-3 rounded border p-3" aria-label="Muuda broneeringuid">
-            <h3 className="font-semibold">
+            <h3 ref={panelHeading} tabIndex={-1} className="font-semibold">
               {anchor.isPast ? "Paranda möödunud broneeringut" : "Muuda või kustuta"}:{" "}
               {tallinnDay.format(new Date(anchor.startsAt))}
             </h3>
@@ -275,10 +287,10 @@ export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; l
             {error && <p role="alert" className="text-red-600">{error}</p>}
             <div className="flex gap-2">
               <button type="button" disabled={pending} className={button} onClick={save}>
-                Salvesta muudatus
+                {pending && running === "save" ? "Salvestan…" : "Salvesta muudatus"}
               </button>
               <button type="button" disabled={pending} className={`${button} text-red-700`} onClick={remove}>
-                Kustuta
+                {pending && running === "delete" ? "Kustutan…" : "Kustuta"}
               </button>
               <button type="button" disabled={pending} className={button} onClick={() => setAnchor(null)}>
                 Loobu

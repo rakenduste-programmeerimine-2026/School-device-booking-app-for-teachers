@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { generateSeriesDates } from "@/lib/series-dates";
 import { addDays, tallinnDate, tallinnToIso } from "@/lib/tallinn-time";
@@ -53,7 +53,8 @@ function periodDates(p: Period): string[] {
 
 export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Props) {
   const [deviceId, setDeviceId] = useState(devices[0]?.id);
-  const [quantity, setQuantity] = useState(1);
+  // Kept as text so a cleared field stays empty instead of becoming NaN.
+  const [quantity, setQuantity] = useState("1");
   const [rows, setRows] = useState<TimeRow[]>([{ key: 0, weekday: 1, lessonId: "", start: "", end: "" }]);
   const [nextKey, setNextKey] = useState(1);
   // Past dates cannot be used, so the default is the rest of the school year.
@@ -64,12 +65,30 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
   const [error, setError] = useState("");
   const [seriesSize, setSeriesSize] = useState(0);
   const [pending, startTransition] = useTransition();
+  // Which request is running, so the right button says what is happening.
+  const [running, setRunning] = useState<"preview" | "commit">("preview");
+  // A full-year preview is long, so by default only the dates that need a decision are shown.
+  const [onlyConflicts, setOnlyConflicts] = useState(true);
+  const successRef = useRef<HTMLParagraphElement>(null);
+  const summaryRef = useRef<HTMLParagraphElement>(null);
+  // Set by a conflict edit: the re-check rebuilds or hides the edited row, so focus moves to the summary.
+  const focusSummary = useRef(false);
   // Edits re-check at once, so a slower older answer must not overwrite a newer one.
   const lastRequest = useRef(0);
 
   const device = devices.find((d) => d.id === deviceId);
   const single = device?.total_quantity === 1;
   const input = "rounded border px-2 py-1";
+
+  // The success line sits above the form, away from the commit button the teacher just pressed.
+  useEffect(() => {
+    if (seriesSize > 0) successRef.current?.focus();
+  }, [seriesSize]);
+
+  useEffect(() => {
+    if (preview && focusSummary.current) summaryRef.current?.focus();
+    focusSummary.current = false;
+  }, [preview]);
 
   // Any change makes the old preview stale; commit must only ever send previewed dates.
   function changed() {
@@ -85,6 +104,7 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
 
   function buildDates(): SeriesInput[] | string {
     if (!device) return "Vali seade.";
+    if (!single && !(Number(quantity) >= 1)) return "Sisesta kogus, mis on vähemalt 1.";
     if (rows.length === 0) return "Lisa vähemalt üks päev.";
     if (rows.some((r) => !r.start || !r.end)) return "Vali igale päevale koolitund või kellaajad.";
     if (rows.some((r) => r.start >= r.end)) return "Lõppaeg peab olema algusajast hilisem.";
@@ -103,7 +123,7 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
         }),
       )
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
-      .map((d) => ({ starts_at: d.startsAt, ends_at: d.endsAt, quantity: single ? 1 : quantity }));
+      .map((d) => ({ starts_at: d.startsAt, ends_at: d.endsAt, quantity: single ? 1 : Number(quantity) }));
   }
 
   function showPreview() {
@@ -120,6 +140,7 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
   // On error the previous preview stays as it was.
   function runPreview(dates: SeriesInput[]) {
     const request = ++lastRequest.current;
+    setRunning("preview");
     startTransition(async () => {
       const result = await previewSeries(device!.id, dates);
       if (request !== lastRequest.current) return;
@@ -141,6 +162,7 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
       setPreview(null);
       return setError("Kõik kuupäevad on vahele jäetud.");
     }
+    focusSummary.current = true;
     runPreview(dates);
   }
 
@@ -161,6 +183,7 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
 
   function commit() {
     if (!preview) return;
+    setRunning("commit");
     startTransition(async () => {
       const result = await commitSeries(device!.id, preview.dates);
       if (result.seriesId) {
@@ -183,189 +206,206 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
   }
 
   const conflictCount = preview?.rows.filter((r) => r.has_conflict).length ?? 0;
+  const showOnlyConflicts = onlyConflicts && conflictCount > 0;
+
+  // Conflict fields apply on blur; Enter applies them too, and focus then lands on the summary.
+  const blurOnEnter = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") e.currentTarget.blur();
+  };
 
   return (
     <div className="flex max-w-2xl flex-col gap-4">
-      <label className="flex max-w-sm flex-col gap-1">
-        Seade
-        <select
-          className={input}
-          value={deviceId}
-          onChange={(e) => {
-            setDeviceId(Number(e.target.value));
-            changed();
-          }}
-        >
-          {devices.map((d) => (
-            <option key={d.id} value={d.id}>{d.name}</option>
-          ))}
-        </select>
-      </label>
-      {!single && (
+      {/* A form, so Enter in any setting shows the preview. The preview table stays outside it. */}
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          showPreview();
+        }}
+      >
         <label className="flex max-w-sm flex-col gap-1">
-          Kogus
-          <input
-            type="number"
-            min={1}
-            max={device?.total_quantity}
-            value={quantity}
+          Seade
+          <select
+            className={input}
+            value={deviceId}
             onChange={(e) => {
-              setQuantity(e.target.valueAsNumber);
+              setDeviceId(Number(e.target.value));
               changed();
             }}
-            className={input}
-          />
+          >
+            {devices.map((d) => (
+              <option key={d.id} value={d.id}>{d.name}</option>
+            ))}
+          </select>
         </label>
-      )}
-
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1">Päevad ja ajad</legend>
-        {rows.map((r) => (
-          <div key={r.key} className="flex flex-wrap items-end gap-2">
-            <select
-              aria-label="Nädalapäev"
-              className={input}
-              value={r.weekday}
-              onChange={(e) => updateRow(r.key, { weekday: Number(e.target.value) })}
-            >
-              {weekdays.map((name, i) => (
-                <option key={name} value={i + 1}>{name}</option>
-              ))}
-            </select>
-            <select
-              aria-label="Koolitund"
-              className={input}
-              value={r.lessonId}
+        {!single && (
+          <label className="flex max-w-sm flex-col gap-1">
+            Kogus (kokku {device?.total_quantity})
+            <input
+              type="number"
+              min={1}
+              max={device?.total_quantity}
+              value={quantity}
               onChange={(e) => {
-                const lesson = lessons.find((l) => String(l.id) === e.target.value);
-                updateRow(r.key, lesson
-                  ? { lessonId: e.target.value, start: hhmm(lesson.starts_time), end: hhmm(lesson.ends_time) }
-                  : { lessonId: "", start: "", end: "" });
-              }}
-            >
-              <option value="">Vaba aeg</option>
-              {lessons.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.lesson_number}. tund ({hhmm(l.starts_time)}–{hhmm(l.ends_time)})
-                </option>
-              ))}
-            </select>
-            {!r.lessonId && (
-              <>
-                <input
-                  aria-label="Algus"
-                  type="time"
-                  className={input}
-                  value={r.start}
-                  onChange={(e) => updateRow(r.key, { start: e.target.value })}
-                />
-                <input
-                  aria-label="Lõpp"
-                  type="time"
-                  className={input}
-                  value={r.end}
-                  onChange={(e) => updateRow(r.key, { end: e.target.value })}
-                />
-              </>
-            )}
-            <button
-              type="button"
-              className="underline"
-              onClick={() => {
-                setRows(rows.filter((x) => x.key !== r.key));
+                setQuantity(e.target.value);
                 changed();
               }}
-            >
-              Eemalda
-            </button>
-          </div>
-        ))}
-        <button
-          type="button"
-          className="self-start underline"
-          onClick={() => {
-            setRows([...rows, { key: nextKey, weekday: 1, lessonId: "", start: "", end: "" }]);
-            setNextKey(nextKey + 1);
-            changed();
-          }}
-        >
-          Lisa päev
-        </button>
-      </fieldset>
+              className={input}
+            />
+          </label>
+        )}
 
-      <div className="flex gap-3">
-        <label className="flex flex-col gap-1">
-          Alates
-          <input
-            type="date"
-            className={input}
-            min={schoolYear.starts_on}
-            max={schoolYear.ends_on}
-            value={from}
-            onChange={(e) => {
-              setFrom(e.target.value);
-              changed();
-            }}
-          />
-        </label>
-        <label className="flex flex-col gap-1">
-          Kuni
-          <input
-            type="date"
-            className={input}
-            min={schoolYear.starts_on}
-            max={schoolYear.ends_on}
-            value={to}
-            onChange={(e) => {
-              setTo(e.target.value);
-              changed();
-            }}
-          />
-        </label>
-      </div>
-
-      {periods.length > 0 && (
-        <fieldset className="flex flex-col gap-1">
-          <legend className="mb-1">Õppetöövabad ajad jäetakse vahele. Jäta sarja alles:</legend>
-          {periods.map((p) => (
-            <label key={p.id} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={keptPeriods.includes(p.id)}
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1">Päevad ja ajad</legend>
+          {rows.map((r) => (
+            <div key={r.key} className="flex flex-wrap items-end gap-2">
+              <select
+                aria-label="Nädalapäev"
+                className={input}
+                value={r.weekday}
+                onChange={(e) => updateRow(r.key, { weekday: Number(e.target.value) })}
+              >
+                {weekdays.map((name, i) => (
+                  <option key={name} value={i + 1}>{name}</option>
+                ))}
+              </select>
+              <select
+                aria-label="Koolitund"
+                className={input}
+                value={r.lessonId}
                 onChange={(e) => {
-                  setKeptPeriods(e.target.checked ? [...keptPeriods, p.id] : keptPeriods.filter((id) => id !== p.id));
+                  const lesson = lessons.find((l) => String(l.id) === e.target.value);
+                  updateRow(r.key, lesson
+                    ? { lessonId: e.target.value, start: hhmm(lesson.starts_time), end: hhmm(lesson.ends_time) }
+                    : { lessonId: "", start: "", end: "" });
+                }}
+              >
+                <option value="">Vaba aeg</option>
+                {lessons.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.lesson_number}. tund ({hhmm(l.starts_time)}–{hhmm(l.ends_time)})
+                  </option>
+                ))}
+              </select>
+              {!r.lessonId && (
+                <>
+                  <input
+                    aria-label="Algus"
+                    type="time"
+                    className={input}
+                    value={r.start}
+                    onChange={(e) => updateRow(r.key, { start: e.target.value })}
+                  />
+                  <input
+                    aria-label="Lõpp"
+                    type="time"
+                    className={input}
+                    value={r.end}
+                    onChange={(e) => updateRow(r.key, { end: e.target.value })}
+                  />
+                </>
+              )}
+              <button
+                type="button"
+                className="underline"
+                onClick={() => {
+                  setRows(rows.filter((x) => x.key !== r.key));
                   changed();
                 }}
-              />
-              {p.name} {dayMonth(p.starts_on)}
-              {p.ends_on !== p.starts_on && `–${dayMonth(p.ends_on)}`}
-            </label>
+              >
+                Eemalda
+              </button>
+            </div>
           ))}
+          <button
+            type="button"
+            className="self-start underline"
+            onClick={() => {
+              setRows([...rows, { key: nextKey, weekday: 1, lessonId: "", start: "", end: "" }]);
+              setNextKey(nextKey + 1);
+              changed();
+            }}
+          >
+            Lisa päev
+          </button>
         </fieldset>
-      )}
 
-      {error && <p role="alert" className="text-red-600">{error}</p>}
-      {seriesSize > 0 && (
-        <p role="status" className="text-green-700">
-          Sari loodud: {seriesSize} broneeringut. <Link href="/broneeringud" className="underline">Vaata broneeringuid</Link>
-        </p>
-      )}
+        <div className="flex gap-3">
+          <label className="flex flex-col gap-1">
+            Alates
+            <input
+              type="date"
+              className={input}
+              min={schoolYear.starts_on}
+              max={schoolYear.ends_on}
+              value={from}
+              onChange={(e) => {
+                setFrom(e.target.value);
+                changed();
+              }}
+            />
+          </label>
+          <label className="flex flex-col gap-1">
+            Kuni
+            <input
+              type="date"
+              className={input}
+              min={schoolYear.starts_on}
+              max={schoolYear.ends_on}
+              value={to}
+              onChange={(e) => {
+                setTo(e.target.value);
+                changed();
+              }}
+            />
+          </label>
+        </div>
 
-      <button
-        type="button"
-        disabled={pending}
-        onClick={showPreview}
-        className="self-start rounded border px-4 py-2"
-      >
-        Näita eelvaadet
-      </button>
+        {periods.length > 0 && (
+          <fieldset className="flex flex-col gap-1">
+            <legend className="mb-1">Õppetöövabad ajad jäetakse vahele. Jäta sarja alles:</legend>
+            {periods.map((p) => (
+              <label key={p.id} className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={keptPeriods.includes(p.id)}
+                  onChange={(e) => {
+                    setKeptPeriods(e.target.checked ? [...keptPeriods, p.id] : keptPeriods.filter((id) => id !== p.id));
+                    changed();
+                  }}
+                />
+                {p.name} {dayMonth(p.starts_on)}
+                {p.ends_on !== p.starts_on && `–${dayMonth(p.ends_on)}`}
+              </label>
+            ))}
+          </fieldset>
+        )}
+
+        {error && <p role="alert" className="text-red-600">{error}</p>}
+        {seriesSize > 0 && (
+          <p role="status" ref={successRef} tabIndex={-1} className="text-green-700">
+            Sari loodud: {seriesSize} broneeringut. <Link href="/broneeringud" className="underline">Vaata broneeringuid</Link>
+          </p>
+        )}
+
+        <button disabled={pending} className="self-start rounded border px-4 py-2 disabled:opacity-50">
+          {pending && running === "preview" ? "Kontrollin…" : "Näita eelvaadet"}
+        </button>
+      </form>
 
       {preview && (
         <section className="flex flex-col gap-2">
           <h2 className="text-xl font-semibold">Eelvaade</h2>
-          <p>
+          <p ref={summaryRef} tabIndex={-1}>
             {preview.rows.length} kuupäeva, neist {conflictCount} konfliktiga.
           </p>
+          {conflictCount > 0 && (
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={onlyConflicts} onChange={(e) => setOnlyConflicts(e.target.checked)} />
+              Näita ainult konfliktiga kuupäevi
+            </label>
+          )}
+          {pending && running === "preview" && <p>Kontrollin uuesti…</p>}
           <table className="text-left">
             <thead>
               <tr>
@@ -378,6 +418,7 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
             </thead>
             <tbody>
               {preview.rows.map((r, i) => {
+                if (showOnlyConflicts && !r.has_conflict) return null;
                 const start = clock.format(new Date(r.starts_at));
                 const end = clock.format(new Date(r.ends_at));
                 const lesson = lessons.find((l) => hhmm(l.starts_time) === start && hhmm(l.ends_time) === end);
@@ -390,7 +431,11 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
                     {tallinnTime.format(new Date(r.starts_at))}–{tallinnTime.format(new Date(r.ends_at))}
                   </td>
                   <td className="pr-4">{r.quantity}</td>
-                  <td className="pr-4 font-semibold">{r.free_quantity}</td>
+                  <td className="pr-4 font-semibold">
+                    {r.free_quantity}
+                    {/* Said in words too, so a conflict is not shown by colour alone. */}
+                    {r.has_conflict && <span className="ml-2">konflikt</span>}
+                  </td>
                   {conflictCount > 0 && (
                     <td>
                       {r.has_conflict && (
@@ -402,6 +447,7 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
                               min={1}
                               max={device?.total_quantity}
                               defaultValue={r.quantity}
+                              onKeyDown={blurOnEnter}
                               onBlur={(e) => {
                                 const q = e.target.valueAsNumber;
                                 if (q >= 1 && q !== r.quantity) editDate(i, { quantity: q });
@@ -428,6 +474,7 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
                             type="time"
                             className={input}
                             defaultValue={start}
+                            onKeyDown={blurOnEnter}
                             onBlur={(e) => applyFreeTime(e.currentTarget, i, r.starts_at)}
                           />
                           <input
@@ -435,6 +482,7 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
                             type="time"
                             className={input}
                             defaultValue={end}
+                            onKeyDown={blurOnEnter}
                             onBlur={(e) => applyFreeTime(e.currentTarget, i, r.starts_at)}
                           />
                           <button type="button" className="underline" onClick={() => editDate(i, null)}>
@@ -460,7 +508,7 @@ export function SeriesForm({ devices, lessons, schoolYear, periods, today }: Pro
             onClick={commit}
             className="self-start rounded bg-black px-4 py-2 text-white disabled:opacity-50 dark:bg-white dark:text-black"
           >
-            Kinnita sari
+            {pending && running === "commit" ? "Salvestan…" : "Kinnita sari"}
           </button>
         </section>
       )}

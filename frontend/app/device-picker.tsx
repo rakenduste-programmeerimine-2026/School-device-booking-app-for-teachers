@@ -28,7 +28,8 @@ export function DevicePicker({ date, start, end, lessons, devices }: Props) {
   const [state, action, pending] = useActionState<BookingState, FormData>(createBooking, {});
   const [range, setRange] = useState({ date, start, end });
   const [deviceId, setDeviceId] = useState("");
-  const [quantity, setQuantity] = useState(1);
+  // Kept as text so a cleared field stays empty instead of becoming NaN.
+  const [quantity, setQuantity] = useState("1");
 
   // Availability is computed on the server, so a new range goes into the URL and the
   // server component re-renders with fresh numbers.
@@ -44,6 +45,7 @@ export function DevicePicker({ date, start, end, lessons, devices }: Props) {
   const device = devices.find((d) => String(d.id) === deviceId);
   const isSingleObject = device?.total_quantity === 1;
   const rangeIsValid = range.date && range.start && range.end && range.start < range.end;
+  const wanted = isSingleObject ? 1 : Number(quantity);
 
   return (
     <form action={action} className="flex max-w-md flex-col gap-4">
@@ -111,6 +113,8 @@ export function DevicePicker({ date, start, end, lessons, devices }: Props) {
             ? "Lõpuaeg peab olema hiljem kui algusaeg."
             : "Vali kuupäev ja aeg, et näha vabu seadmeid."}
         </p>
+      ) : devices.length === 0 ? (
+        <p>Broneeritavaid seadmeid pole.</p>
       ) : (
         <>
           <label className="flex flex-col gap-1">
@@ -143,13 +147,13 @@ export function DevicePicker({ date, start, end, lessons, devices }: Props) {
                 min={1}
                 max={device.total_quantity}
                 value={quantity}
-                onChange={(e) => setQuantity(e.target.valueAsNumber)}
+                onChange={(e) => setQuantity(e.target.value)}
                 className="rounded border p-2"
               />
             </label>
           )}
 
-          {device && (isSingleObject ? 1 : quantity) > device.free_quantity && (
+          {device && wanted > device.free_quantity && (
             <p role="alert" className="text-red-600">
               {device.free_quantity === 0
                 ? "Sel ajal pole ühtegi vaba."
@@ -160,7 +164,7 @@ export function DevicePicker({ date, start, end, lessons, devices }: Props) {
           {state.error && <p role="alert" className="text-red-600">{state.error}</p>}
           {state.success && <p role="status" className="text-green-700">Broneering tehtud.</p>}
           <button disabled={pending || !device} className="rounded bg-black px-4 py-2 text-white disabled:opacity-50 dark:bg-white dark:text-black">
-            Broneeri
+            {pending ? "Broneerin…" : "Broneeri"}
           </button>
         </>
       )}
