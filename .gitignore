@@ -1,0 +1,3 @@
+# Local logs and Supabase Studio scratch queries
+*.log
+supabase/snippets/
