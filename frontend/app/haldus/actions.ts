@@ -21,7 +21,8 @@ const field = (formData: FormData, name: string) => {
 };
 
 async function finish(error: { code?: string; message: string } | null) {
-  if (!error) redirect("/haldus");
+  // The page shows "Salvestatud." for ?saved=1, so the admin knows the change went through.
+  if (!error) redirect("/haldus?saved=1");
   const message = errorMessages[error.code ?? ""] ?? errorMessages[error.message] ?? "Salvestamine ebaõnnestus.";
   redirect(`/haldus?error=${encodeURIComponent(message)}`);
 }

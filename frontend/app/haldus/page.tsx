@@ -90,7 +90,7 @@ function LessonFields({ lesson }: { lesson?: { lesson_number: number; starts_tim
 
 // Reading cookies and searchParams makes this render per request, so it is never cached.
 async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams">) {
-  const { error } = await searchParams;
+  const { error, saved } = await searchParams;
   // getClaims() reads the current time, which Next refuses to prerender; wait for a request first.
   await connection();
   const supabase = await createClient();
@@ -119,10 +119,15 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
 
   return (
     <>
-      {/* Sticky because the forms are far down the page and the error would scroll out of view. */}
+      {/* Sticky because the forms are far down the page and the message would scroll out of view. */}
       {typeof error === "string" && (
         <p role="alert" className="sticky top-0 z-10 border border-red-600 bg-background p-2 text-red-600">
           {error}
+        </p>
+      )}
+      {saved === "1" && typeof error !== "string" && (
+        <p role="status" className="sticky top-0 z-10 border border-green-700 bg-background p-2 text-green-700">
+          Salvestatud.
         </p>
       )}
 
