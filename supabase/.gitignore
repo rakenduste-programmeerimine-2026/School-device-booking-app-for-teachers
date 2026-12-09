@@ -7,3 +7,7 @@
 .env.local
 .env.*.local
 .env
+
+# Studio's saved SQL snippets and pilot data with real names stay on each machine
+snippets/
+pilot-seed.sql
