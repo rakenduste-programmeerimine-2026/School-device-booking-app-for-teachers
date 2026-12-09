@@ -14,7 +14,7 @@ Kestus 5 minutit. Piloodi test kontaktisikuga on eraldi fail: `pilot-script.md`.
 
 Käsitsi lähtestamine: `supabase db reset` ja seejärel
 ```
-Get-Content -Raw supabase/demo-seed.sql | docker exec -i supabase_db_School-device-booking-app-for-teachers psql -U postgres -v ON_ERROR_STOP=1 -q
+cmd /c "docker exec -i supabase_db_School-device-booking-app-for-teachers psql -U postgres -v ON_ERROR_STOP=1 -q < supabase\demo-seed.sql"
 ```
 
 ## Käik

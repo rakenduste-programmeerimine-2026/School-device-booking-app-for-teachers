@@ -1,5 +1,5 @@
 -- Resets the demo to a known state (docs/demo-script.md). Run it by hand after `supabase db reset`:
---   Get-Content -Raw supabase/demo-seed.sql | docker exec -i supabase_db_School-device-booking-app-for-teachers psql -U postgres -v ON_ERROR_STOP=1 -q
+--   cmd /c "docker exec -i supabase_db_School-device-booking-app-for-teachers psql -U postgres -v ON_ERROR_STOP=1 -q < supabase\demo-seed.sql"
 -- It removes every booking and adds one booking by a demo teacher (no identity, nobody can sign in
 -- as it): 20 laptops on next Monday, lesson 2. A teacher who then books 15 laptops on Mondays at
 -- lesson 2 gets exactly one conflict in the preview. Re-running is safe. Change history is kept.

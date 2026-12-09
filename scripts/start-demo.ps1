@@ -9,7 +9,9 @@ $db = 'supabase_db_School-device-booking-app-for-teachers'
 npx supabase start
 if ($Reset) {
   npx supabase db reset
-  Get-Content -Raw supabase/demo-seed.sql | docker exec -i $db psql -U postgres -v ON_ERROR_STOP=1 -q
+  # cmd redirection keeps the file UTF-8; a PowerShell pipe would mangle "Sülearvuti".
+  cmd /c "docker exec -i $db psql -U postgres -v ON_ERROR_STOP=1 -q < supabase\demo-seed.sql"
+  if ($LASTEXITCODE) { throw 'demo-seed.sql failed' }
   foreach ($row in @(@($Admin, 'admin'), @($Teacher, 'teacher'))) {
     if ($row[0]) {
       $email = $row[0].ToLower()
