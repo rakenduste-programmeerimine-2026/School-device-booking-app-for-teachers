@@ -2,29 +2,25 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-
-const errorMessages: Record<string, string> = {
-  "23505": "Selline kirje on juba olemas.",
-  "42501": "Ainult admin saab seda teha.",
-  "23514": "Kontrolli andmeid: nimi, kogus, kuupäevade ja kellaaegade järjekord.",
-  "23P01": "Õppeaasta kattub mõne teise õppeaastaga.",
-  "23503": "Valitud õppeaastat ei leitud.",
-  "22007": "Kuupäev või kellaaeg on puudu või vigane.",
-  "22008": "Kuupäev või kellaaeg on puudu või vigane.",
-  empty_name: "Sisesta seadme nimi.",
-  last_admin: "Viimast admini ei saa eemaldada.",
-};
+import { errorMessages } from "./error-messages";
 
 const field = (formData: FormData, name: string) => {
   const value = formData.get(name);
   return typeof value === "string" ? value.trim() : "";
 };
 
+// The URL carries a key, not text, so a crafted link cannot show an admin a made-up message.
 async function finish(error: { code?: string; message: string } | null) {
   if (!error) redirect("/haldus");
-  const message = errorMessages[error.code ?? ""] ?? errorMessages[error.message] ?? "Salvestamine ebaõnnestus.";
-  redirect(`/haldus?error=${encodeURIComponent(message)}`);
+  const key = error.code && error.code in errorMessages ? error.code : error.message in errorMessages ? error.message : "default";
+  redirect(`/haldus?error=${key}`);
 }
+
+// A device quantity is a whole number of at least 1; NaN or 2.5 would only fail in the database.
+const quantityOf = (formData: FormData) => {
+  const quantity = Number(field(formData, "quantity"));
+  return Number.isInteger(quantity) && quantity >= 1 ? quantity : null;
+};
 
 // Checked here because RLS makes a non-admin's update or delete match 0 rows without an error.
 async function adminClient() {
@@ -39,18 +35,20 @@ async function adminClient() {
 export async function addDevice(formData: FormData) {
   const supabase = await adminClient();
   if (!field(formData, "name")) return finish({ message: "empty_name" });
-  const { error } = await supabase
-    .from("device_types")
-    .insert({ name: field(formData, "name"), total_quantity: Number(field(formData, "quantity")) });
+  const quantity = quantityOf(formData);
+  if (!quantity) return finish({ message: "invalid_quantity" });
+  const { error } = await supabase.from("device_types").insert({ name: field(formData, "name"), total_quantity: quantity });
   return finish(error);
 }
 
 export async function updateDevice(formData: FormData) {
   const supabase = await adminClient();
   if (!field(formData, "name")) return finish({ message: "empty_name" });
+  const quantity = quantityOf(formData);
+  if (!quantity) return finish({ message: "invalid_quantity" });
   const { error } = await supabase
     .from("device_types")
-    .update({ name: field(formData, "name"), total_quantity: Number(field(formData, "quantity")) })
+    .update({ name: field(formData, "name"), total_quantity: quantity })
     .eq("id", Number(field(formData, "id")));
   return finish(error);
 }
