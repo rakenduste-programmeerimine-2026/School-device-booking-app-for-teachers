@@ -43,14 +43,14 @@ check() {
   if [ "$1" = ok ]; then echo "ok   - $2"; else echo "FAIL - $2"; failed=1; fi
 }
 
-# One round: session A books every device on $1 and keeps its transaction open for 3 seconds,
-# then session B runs $3 for an overlapping time. $2 names B's request in the output.
+# One round: session A books $4 devices (default: all) on $1 and keeps its transaction open for
+# 3 seconds, then session B runs $3 for an overlapping time. $2 names B's request in the output.
 run_round() {
-  local day=$1 b_label=$2 b_sql=$3
+  local day=$1 b_label=$2 b_sql=$3 a_quantity=${4:-$total}
   psql_db -v ON_ERROR_STOP=1 > "$a_log" 2>&1 <<SQL &
 begin;
 $claims
-select public.create_booking($device_id, $total, '$day 09:00+02', '$day 10:00+02');
+select public.create_booking($device_id, $a_quantity, '$day 09:00+02', '$day 10:00+02');
 select pg_sleep(3);
 commit;
 SQL
@@ -84,8 +84,8 @@ SQL
   booked=$(psql_db -c "select coalesce(sum(quantity), 0) from public.bookings
     where device_type_id = $device_id and starts_at < '$day 10:00+02' and ends_at > '$day 09:00+02'")
 
-  [ "$a_status" -eq 0 ] && check ok "$day: session A booked all $total devices" \
-    || check fail "$day: session A booked all $total devices: $(cat "$a_log")"
+  [ "$a_status" -eq 0 ] && check ok "$day: session A booked $a_quantity devices" \
+    || check fail "$day: session A booked $a_quantity devices: $(cat "$a_log")"
   grep -q insufficient_capacity <<<"$b_output" && check ok "$day: $b_label was refused (waited ${b_waited}s for A)" \
     || check fail "$day: $b_label was refused: $b_output"
   [ "$booked" -le "$total" ] && check ok "$day: booked $booked of $total, the total was not exceeded" \
@@ -105,5 +105,18 @@ partial=$(psql_db -c "select count(*) from public.bookings
   where device_type_id = $device_id and starts_at = '2030-01-21 09:00+02'")
 [ "$partial" = 0 ] && check ok "the refused series wrote none of its dates" \
   || check fail "the refused series wrote $partial booking(s) on its free date"
+
+# An edit goes through update_bookings, which locks the device too. An existing booking of 2 is
+# raised to 3 while A books the other 3: without the lock both would pass and 6 of 5 be booked.
+existing=$(psql_db -v ON_ERROR_STOP=1 <<SQL | tail -1
+$claims
+select public.create_booking($device_id, 2, '2030-01-28 09:00+02', '2030-01-28 10:00+02');
+SQL
+)
+run_round 2030-01-28 "an update raising a quantity" \
+  "select public.update_bookings($existing, 'one', null, 3);" 3
+kept=$(psql_db -c "select quantity from public.bookings where id = $existing")
+[ "$kept" = 2 ] && check ok "the refused update left the existing booking at 2" \
+  || check fail "the refused update changed the existing booking to $kept"
 
 exit "$failed"
