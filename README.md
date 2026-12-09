@@ -185,7 +185,7 @@ Seadistab inimene (saladusi ei commit'ita):
 Kontroll pärast deploy'd: logi Google'iga sisse, tee üksik- ja sarjabroneering, muuda ja kustuta broneeringuid, ava `/haldus` ja `/broneeringud`.
 
 ## Demo
-Demo käik ja andmete lähtestamine on failis `docs/demo-script.md`. Lühidalt: `supabase db reset`, seejärel `Get-Content -Raw supabase/demo-seed.sql | docker exec -i supabase_db_School-device-booking-app-for-teachers psql -U postgres -v ON_ERROR_STOP=1 -q` (PowerShell). Pärast lähtestamist lisa admini ja õpetaja e-post uuesti `allowed_emails` tabelisse.
+Demo käik (5 minutit) on failis `docs/demo-script.md`. Käivita Supabase ja rakendus ühe käsuga: `./scripts/start-demo.ps1` (PowerShell). Lipp `-Reset -Admin <e-post> -Teacher <e-post>` lähtestab andmed ja lubab e-postid.
 
 ## Testid
 Käivita repo juurkaustast, kui kohalik Supabase töötab (`supabase start`):
