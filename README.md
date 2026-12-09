@@ -184,6 +184,9 @@ Seadistab inimene (saladusi ei commit'ita):
 
 Kontroll pärast deploy'd: logi Google'iga sisse, tee üksik- ja sarjabroneering, muuda ja kustuta broneeringuid, ava `/haldus` ja `/broneeringud`.
 
+## Demo
+Demo käik (5 minutit) on failis `docs/demo-script.md`. Käivita Supabase ja rakendus ühe käsuga: `./scripts/start-demo.ps1` (PowerShell). Lipp `-Reset -Admin <e-post> -Teacher <e-post>` lähtestab andmed ja lubab e-postid.
+
 ## Testid
 Käivita repo juurkaustast, kui kohalik Supabase töötab (`supabase start`):
 - `supabase test db`: pgTAP testid kaustas `supabase/tests` (mahutavus, poolavatud vahemikud, õigused ja RLS, ajalugu, ligipääsu äravõtmine). `integrity.test.sql` kontrollib kõiki andmebaasi funktsioone korraga (tühi `search_path`, `PUBLIC` ei saa käivitada, kirjutavad funktsioonid on `SECURITY DEFINER`) ja et iga broneeringu muudatus annab ajalukku täpselt ühe rea.
