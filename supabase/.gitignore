@@ -7,3 +7,6 @@
 .env.local
 .env.*.local
 .env
+
+# Pilot data with real names stays on each machine (Studio snippets: root .gitignore)
+pilot-seed.sql

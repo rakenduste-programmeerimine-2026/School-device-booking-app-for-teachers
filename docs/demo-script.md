@@ -9,7 +9,7 @@ Kestus 5 minutit. Piloodi test kontaktisikuga on eraldi fail: `pilot-script.md`.
    ```
    ./scripts/start-demo.ps1 -Reset -Admin sinu@epost.ee -Teacher opetaja@epost.ee
    ```
-   Pärast seda on baasis ainult üks broneering: 20 sülearvutit 30-st järgmisel esmaspäeval, 2. tunnil (katsekasutaja "Katsebroneering"). Ilma `-Reset` liputa käivitab skript ainult Supabase'i ja rakenduse.
+   Pärast seda on järgmisel esmaspäeval, 2. tunnil broneeritud 20 sülearvutit 30-st (katsekasutaja "Katsebroneering"). Lisaks on neljal väljamõeldud õpetajal (Mari Tamm, Jaan Kask, Liis Saar, Peeter Mets) broneeringud kogu õppeaastaks, nii et ülevaade ja muudatuste ajalugu pole tühjad. Näiteks teisipäeviti 2. tunnil on sülearvuteid vaba 2 / 30. Esmaspäeviti ja kolmapäeviti on sülearvutid nende broneeringutest vabad, nii et allolevad numbrid kehtivad. Ilma `-Reset` liputa käivitab skript ainult Supabase'i ja rakenduse.
 3. Ava `http://127.0.0.1:3000`. Admin ja õpetaja logivad sisse eri brauseriprofiilides (kaks Google'i kontot).
 
 Käsitsi lähtestamine: `supabase db reset` ja seejärel
