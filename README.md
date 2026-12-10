@@ -114,13 +114,19 @@ Probleemid:
 
 ## Rakendus
 
+### Välimus ja menüü
+- Igal lehel (v.a sisselogimine) on sama ülemine menüü: Broneeri (avaleht), Korduv broneering, Minu broneeringud, Ülevaade ja adminile Haldus. Praegune leht on menüüs paksus kirjas ja alla joonitud. Menüü paremas servas on kasutaja e-post, roll ja nupp "Logi välja", mis viib sisselogimislehele.
+- Värvid, nupud (põhinupp, tavaline nupp, kustutamisnupp), väljad, tabelid ning vea- ja õnnestumisteated on defineeritud ühes kohas: `frontend/app/globals.css`. Lehed kasutavad neid klasse (`btn-primary`, `btn-secondary`, `btn-danger`, `field`, `table`, `card`, `notice-error`, `notice-success`, `link`, `hint`), mitte oma stiile.
+- Üks rõhuvärv (sinine), hall skaala ja üks nurgaraadius. Teksti kontrast on mõlemas teemas vähemalt 4.5:1, klaviatuuriga liikudes on fookus näha sinise piirjoonena. Tume teema järgib seadme seadet.
+- Leht töötab telefoni (umbes 375 px) ja arvuti laiusel. Laiad tabelid keritakse telefonis küljele.
+
 ### Seadme ja koguse valik (avaleht)
-- Õpetaja valib kuupäeva ja koolitunni (algus- ja lõpuaeg täituvad ise) või sisestab algus- ja lõpuaja vabalt.
-- Seadmete valikus on iga seadme juures vaba ja kogu kogus valitud ajal, näiteks "Sülearvuti – 12 / 30 vaba". Arhiveeritud seadmeid valikus ei ole.
-- Üksikobjekti (koguarv 1, näiteks 3D-printer) puhul koguse välja ei näidata.
-- Kui soovitud kogus on suurem kui vaba kogus, näidatakse hoiatust. Nupp "Broneeri" (nähtav, kui kuupäev, aeg ja seade on valitud) salvestab broneeringu ja näitab vea või teate "Broneering tehtud.".
+- Leht on kolme nummerdatud sammuna: 1. Millal? 2. Mis seade? 3. Mitu?
+- Õpetaja valib kuupäeva ja koolitunni nupuga (nupul on tunni number ja kellaajad; algus- ja lõpuaeg täituvad ise) või valib "Muu aeg" ning sisestab algus- ja lõpuaja vabalt.
+- Kõik seadmed on korraga näha kaartidena, igal kaardil vaba ja kogu kogus valitud ajal suurelt, näiteks "12 / 30 vaba". Täis seade on hall, kirjaga "Pole vaba", ja seda valida ei saa. Arhiveeritud seadmeid ei näidata.
+- Kogust muudetakse nuppudega − ja + või sisestades. Üksikobjekti (koguarv 1, näiteks 3D-printer) puhul koguse sammu ei näidata.
+- Kui soovitud kogus on suurem kui vaba kogus, näidatakse hoiatust. Nupp "Broneeri", millel on kirjas kogus ja seade (näiteks "Broneeri 5 × Sülearvuti"), salvestab broneeringu ja näitab vea või teate "Broneering tehtud.".
 - Saadavus arvutatakse iga päringu ajal uuesti ega tule vahemälust.
-- Avalehel on nupp "Logi välja": see logib kasutaja välja ja viib sisselogimislehele.
 - Tumedas teemas on kuupäeva- ja kellaajavälja ikoonid heledad (`color-scheme: dark`).
 - Vaba kogus uueneb ise: leht tellib Supabase Realtime'i kaudu tabeli `bookings` muudatused (Postgres Changes) ja iga sündmuse peale arvutab server saadavuse uuesti. Kui keegi teine broneerib samal ajal, muutub "X / Y vaba" ilma lehte värskendamata. Sündmuse sisu ei kasutata, numbrid tulevad alati serverist.
 - Selleks on tabel `bookings` lisatud publikatsiooni `supabase_realtime`. Realtime saadab sündmusi ainult sisseloginud kasutajatele, kellel on õigus broneeringuid lugeda.
@@ -131,7 +137,7 @@ Probleemid:
 - Funktsioon ei loe andmebaasi: õppeaasta ja perioodid antakse sisse. Seda kasutab korduva broneeringu vorm.
 
 ### Korduv broneering (leht `/broneeringud/sari`)
-- Avalehelt link "Korduv broneering". Õpetaja valib seadme ja koguse (ühe tükina seadme puhul koguse välja ei näidata) ning ühe või mitu rida "nädalapäev + aeg". Aeg on koolitund (algus ja lõpp täituvad ise) või vabalt sisestatud algus- ja lõpuaeg. Sama nädalapäeva võib lisada mitu korda, näiteks esmaspäeval 2. ja 5. tund.
+- Menüüs "Korduv broneering". Õpetaja valib seadme ja koguse (ühe tükina seadme puhul koguse välja ei näidata) ning ühe või mitu rida "nädalapäev + aeg". Aeg on koolitund (algus ja lõpp täituvad ise) või vabalt sisestatud algus- ja lõpuaeg. Sama nädalapäeva võib lisada mitu korda, näiteks esmaspäeval 2. ja 5. tund.
 - Periood on vaikimisi õppeaasta lõpuni: algus on tänane päev (või õppeaasta algus, kui see on hiljem), lõpp õppeaasta viimane päev. Mõlemat saab muuta õppeaasta piires.
 - Õppetöövabad ajad jäetakse vaikimisi vahele. Iga perioodi (vaheaeg, püha, õppetöövaba päev) saab linnukesega sarja alles jätta.
 - "Näita eelvaadet" kutsub `preview_series` ja näitab iga kuupäeva aega, kogust ja vaba kogust. Konfliktiga read on punased ja seni sarja kinnitada ei saa.
@@ -147,7 +153,7 @@ Probleemid:
 - Andmed loetakse iga päringu ajal uuesti ega tule vahemälust.
 
 ### Minu broneeringud (leht `/broneeringud/minu`)
-- Avalehelt link "Minu broneeringud". Õpetaja näeb oma broneeringuid sarjade kaupa (üksikbroneering on ühe kuupäevaga sari). Iga sarja kokkuvõttes on seade, esimene ja viimane kuupäev ning tulevaste ja kõigi broneeringute arv; sarja avamisel on näha kõik kuupäevad. Tabeli päises olev märkeruut "Vali kõik tulevased" valib kõik sarja tulevased kuupäevad korraga ja tühistab valiku.
+- Menüüs "Minu broneeringud". Õpetaja näeb oma broneeringuid sarjade kaupa (üksikbroneering on ühe kuupäevaga sari). Iga sarja kokkuvõttes on seade, esimene ja viimane kuupäev ning tulevaste ja kõigi broneeringute arv; sarja avamisel on näha kõik kuupäevad. Tabeli päises olev märkeruut "Vali kõik tulevased" valib kõik sarja tulevased kuupäevad korraga ja tühistab valiku.
 - Admin näeb kõigi õpetajate sarju koos broneerija nimega ja saab neid muuta.
 - Tuleva broneeringu juures "Muuda" avab paneeli, kus valitakse ulatus: ainult see broneering, see ja kõik järgmised, terve sari (ainult tulevased) või valitud kuupäevad (kui linnukesega on midagi valitud). Nupp "Muuda või kustuta valitud" avab sama paneeli valitud kuupäevadega.
 - Muutmisel saab anda uue koguse (ühe tükina seadme puhul koguse välja pole) ja/või uue aja (koolitund või vaba algus- ja lõpuaeg). Tühi väli jätab vana väärtuse. Kui mõnel kuupäeval pole piisavalt vabu seadmeid, ei muudeta midagi ja nende kuupäevade juures näidatakse vaba kogust.
@@ -156,7 +162,7 @@ Probleemid:
 - Leht uueneb ise, kui broneeringud muutuvad (Realtime), ja andmed loetakse iga päringu ajal uuesti. Broneeringud loetakse 1000 kaupa, nii et suur nimekiri ei lõigu ära.
 
 ### Haldus (leht `/haldus`)
-- Avalehel on adminile link "Haldus". Tavaõpetaja suunatakse avalehele ja tema päringud tabelitele lükkab tagasi RLS.
+- Adminile on menüüs "Haldus". Tavaõpetaja suunatakse avalehele ja tema päringud tabelitele lükkab tagasi RLS.
 - Seadmed: admin lisab seadme (nimi, kogus), muudab nime ja kogust ning arhiveerib või taastab seadme. Lehelt seadet ei kustutata, vanad broneeringud säilivad.
 - Lubatud e-postid: admin lisab e-posti koos rolliga ja eemaldab selle. Eemaldatud kasutaja blokeeritakse (vt "Ligipääs ja lubatud e-postid"). Viimase admini eemaldamine annab veateate.
 - Õppeaasta ja õppetöövabad ajad: admin muudab õppeaasta algus- ja lõppkuupäeva ning lisab uue õppeaasta. Iga õppeaasta all saab lisada, muuta ja kustutada koolivaheaegu, riigipühi ja õppetöövabu päevi (liik, nimi, algus- ja lõppkuupäev, mõlemad kaasa arvatud). Kattuva õppeaasta või vale kuupäevade järjekorra korral näidatakse veateadet.

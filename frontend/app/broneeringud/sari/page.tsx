@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { tallinnDate } from "@/lib/tallinn-time";
@@ -55,12 +54,9 @@ async function Form() {
 
 export default function SeriesPage() {
   return (
-    <main className="p-8">
-      <Link href="/" className="mb-4 block underline">
-        Avalehele
-      </Link>
-      <h1 className="mb-4 text-2xl font-semibold">Korduv broneering</h1>
-      <Suspense fallback={<p>Laen…</p>}>
+    <main className="page">
+      <h1 className="page-title">Korduv broneering</h1>
+      <Suspense fallback={<p className="hint">Laen…</p>}>
         <Form />
       </Suspense>
     </main>

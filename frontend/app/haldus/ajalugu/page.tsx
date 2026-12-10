@@ -80,42 +80,44 @@ async function History({ searchParams }: Pick<PageProps<"/haldus/ajalugu">, "sea
   if (changesError ?? devicesError) throw changesError ?? devicesError;
   const deviceNames = new Map((devices ?? []).map((d) => [d.id, d.name]));
 
-  if (!changes?.length) return <p className="text-gray-500">Muudatusi pole</p>;
+  if (!changes?.length) return <p className="hint">Muudatusi pole</p>;
 
   return (
     <>
-      <table className="text-left text-sm">
-        <thead>
-          <tr className="border-b">
-            <th className="p-2">Aeg</th>
-            <th className="p-2">Tegija</th>
-            <th className="p-2">Toiming</th>
-            <th className="p-2">Broneering</th>
-            <th className="p-2">Enne</th>
-            <th className="p-2">Pärast</th>
-          </tr>
-        </thead>
-        <tbody>
-          {changes.map((change) => (
-            <tr key={change.id} className="border-b align-top">
-              <td className="p-2 whitespace-nowrap">{dateTime.format(new Date(change.changed_at))}</td>
-              <td className="p-2">
-                {change.profiles
-                  ? `${change.profiles.full_name ?? ""} (${change.profiles.email})`
-                  : "Tundmatu"}
-              </td>
-              <td className="p-2">{actionLabels[change.action]}</td>
-              <td className="p-2 whitespace-nowrap">
-                #{change.booking_id} (sari #{change.series_id})
-              </td>
-              <td className="p-2">{describe(change.old_data, deviceNames)}</td>
-              <td className="p-2">{describe(change.new_data, deviceNames)}</td>
+      <div className="table-wrap">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Aeg</th>
+              <th>Tegija</th>
+              <th>Toiming</th>
+              <th>Broneering</th>
+              <th>Enne</th>
+              <th>Pärast</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {changes.map((change) => (
+              <tr key={change.id}>
+                <td className="whitespace-nowrap">{dateTime.format(new Date(change.changed_at))}</td>
+                <td>
+                  {change.profiles
+                    ? `${change.profiles.full_name ?? ""} (${change.profiles.email})`
+                    : "Tundmatu"}
+                </td>
+                <td>{actionLabels[change.action]}</td>
+                <td className="whitespace-nowrap">
+                  #{change.booking_id} (sari #{change.series_id})
+                </td>
+                <td>{describe(change.old_data, deviceNames)}</td>
+                <td>{describe(change.new_data, deviceNames)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       {changes.length === PAGE_SIZE && (
-        <Link href={`?before=${changes[changes.length - 1].id}`} className="underline">
+        <Link href={`?before=${changes[changes.length - 1].id}`} className="link self-start">
           Vanemad muudatused
         </Link>
       )}
@@ -125,12 +127,12 @@ async function History({ searchParams }: Pick<PageProps<"/haldus/ajalugu">, "sea
 
 export default function HistoryPage({ searchParams }: PageProps<"/haldus/ajalugu">) {
   return (
-    <main className="flex flex-col gap-6 p-8">
-      <Link href="/haldus" className="underline">
+    <main className="page">
+      <Link href="/haldus" className="link self-start">
         Haldusesse
       </Link>
-      <h1 className="text-2xl font-semibold">Broneeringute muudatuste ajalugu</h1>
-      <Suspense fallback={<p>Laen…</p>}>
+      <h1 className="page-title">Broneeringute muudatuste ajalugu</h1>
+      <Suspense fallback={<p className="hint">Laen…</p>}>
         <History searchParams={searchParams} />
       </Suspense>
     </main>

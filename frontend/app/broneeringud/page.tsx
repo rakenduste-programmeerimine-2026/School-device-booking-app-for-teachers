@@ -82,14 +82,14 @@ async function Week({ searchParams }: Pick<PageProps<"/broneeringud">, "searchPa
 
   return (
     <>
-      <nav className="flex gap-4">
-        <Link href={`?week=${addDays(monday, -7)}`} className="underline">
+      <nav aria-label="Nädalad" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Link href={`?week=${addDays(monday, -7)}`} className="link">
           Eelmine nädal
         </Link>
-        <span>
+        <span className="font-semibold">
           {shortDate.format(asDate(monday))} – {shortDate.format(asDate(sunday))}
         </span>
-        <Link href={`?week=${addDays(monday, 7)}`} className="underline">
+        <Link href={`?week=${addDays(monday, 7)}`} className="link">
           Järgmine nädal
         </Link>
       </nav>
@@ -98,19 +98,19 @@ async function Week({ searchParams }: Pick<PageProps<"/broneeringud">, "searchPa
         const dayPeriods = (periods ?? []).filter((p) => p.starts_on <= day && day <= p.ends_on);
         const dayBookings = (bookings ?? []).filter((b) => tallinnDate(b.starts_at) === day);
         return (
-          <section key={day} className="flex flex-col gap-2">
+          <section key={day} className="card flex flex-col gap-2">
             <h2 className="flex flex-wrap items-center gap-2 font-semibold">
               {dayHeading.format(asDate(day))}
               {dayPeriods.map((p) => (
-                <span key={p.id} className={`rounded px-2 text-sm font-normal ${periodStyles[p.kind].className}`}>
+                <span key={p.id} className={`rounded-md px-2 text-sm font-normal ${periodStyles[p.kind].className}`}>
                   {periodStyles[p.kind].label}: {p.name}
                 </span>
               ))}
             </h2>
             {dayBookings.length === 0 ? (
-              <p className="text-gray-500">Broneeringuid pole</p>
+              <p className="hint">Broneeringuid pole</p>
             ) : (
-              <ul>
+              <ul className="flex flex-col gap-1">
                 {dayBookings.map((b) => (
                   <li key={b.id}>
                     {clock.format(new Date(b.starts_at))}–{clock.format(new Date(b.ends_at))} ·{" "}
@@ -131,12 +131,9 @@ async function Week({ searchParams }: Pick<PageProps<"/broneeringud">, "searchPa
 // bookings directly anyway (no grants, RLS).
 export default function BookingsOverviewPage({ searchParams }: PageProps<"/broneeringud">) {
   return (
-    <main className="flex flex-col gap-6 p-8">
-      <Link href="/" className="underline">
-        Avalehele
-      </Link>
-      <h1 className="text-2xl font-semibold">Broneeringud</h1>
-      <Suspense fallback={<p>Laen…</p>}>
+    <main className="page">
+      <h1 className="page-title">Broneeringute ülevaade</h1>
+      <Suspense fallback={<p className="hint">Laen…</p>}>
         <Week searchParams={searchParams} />
       </Suspense>
     </main>

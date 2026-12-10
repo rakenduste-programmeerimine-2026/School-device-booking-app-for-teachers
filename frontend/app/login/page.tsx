@@ -18,7 +18,7 @@ async function LoginError({ searchParams }: Pick<PageProps<"/login">, "searchPar
   const { error } = await searchParams;
   if (!error) return null;
   return (
-    <p role="alert" className="text-red-600">
+    <p role="alert" className="notice-error">
       Sisselogimine ebaõnnestus. Kontrolli, et sinu e-post on lubatud kasutajate nimekirjas.
     </p>
   );
@@ -26,15 +26,16 @@ async function LoginError({ searchParams }: Pick<PageProps<"/login">, "searchPar
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="m-auto flex flex-col items-center gap-4 p-8">
-      <h1 className="text-2xl font-semibold">Seadmebroneering</h1>
+    <main className="m-auto flex w-full max-w-sm flex-col items-center gap-6 px-4 py-6 text-center">
+      <h1 className="page-title">Seadmebroneering</h1>
+      <p className="hint">Kooli seadmete broneerimine õpetajatele</p>
       <Suspense>
         <LoginError searchParams={searchParams} />
       </Suspense>
       <form action={signInWithGoogle}>
         <SubmitButton
           pendingText="Suunan Google’isse…"
-          className="rounded bg-black px-4 py-2 text-white disabled:opacity-50 dark:bg-white dark:text-black"
+          className="btn-primary"
         >
           Logi sisse Google’iga
         </SubmitButton>
