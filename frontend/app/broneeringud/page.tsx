@@ -132,6 +132,9 @@ async function Week({ searchParams }: Pick<PageProps<"/broneeringud">, "searchPa
 export default function BookingsOverviewPage({ searchParams }: PageProps<"/broneeringud">) {
   return (
     <main className="flex flex-col gap-6 p-8">
+      <Link href="/" className="underline">
+        Avalehele
+      </Link>
       <h1 className="text-2xl font-semibold">Broneeringud</h1>
       <Suspense fallback={<p>Laen…</p>}>
         <Week searchParams={searchParams} />
