@@ -1,44 +1,8 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { DevicePicker } from "./device-picker";
 import { RefreshOnBookingChange } from "./refresh-on-booking-change";
-
-async function signOut() {
-  "use server";
-  const supabase = await createClient();
-  await supabase.auth.signOut();
-  redirect("/login");
-}
-
-async function CurrentUser() {
-  // getClaims() reads the current time, which Next refuses to prerender; wait for a request first.
-  await connection();
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("email, role")
-    .eq("id", data!.claims.sub)
-    .single();
-  return (
-    <div className="flex flex-col gap-2">
-      <p>
-        {profile?.email} ({profile?.role === "admin" ? "admin" : "õpetaja"})
-      </p>
-      {profile?.role === "admin" && (
-        <Link href="/haldus" className="underline">
-          Haldus
-        </Link>
-      )}
-      <form action={signOut}>
-        <button className="underline">Logi välja</button>
-      </form>
-    </div>
-  );
-}
 
 const firstValue = (value: string | string[] | undefined) =>
   typeof value === "string" ? value : "";
@@ -78,21 +42,9 @@ async function Picker({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
 
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
-    <main className="flex flex-col gap-6 p-8">
-      <Suspense>
-        <CurrentUser />
-      </Suspense>
-      <Link href="/broneeringud" className="underline">
-        Vaata broneeringuid
-      </Link>
-      <Link href="/broneeringud/sari" className="underline">
-        Korduv broneering
-      </Link>
-      <Link href="/broneeringud/minu" className="underline">
-        Minu broneeringud
-      </Link>
-      <h1 className="text-2xl font-semibold">Broneeri seade</h1>
-      <Suspense fallback={<p>Laen…</p>}>
+    <main className="page">
+      <h1 className="page-title">Broneeri seade</h1>
+      <Suspense fallback={<p className="hint">Laen…</p>}>
         <Picker searchParams={searchParams} />
       </Suspense>
       <RefreshOnBookingChange />

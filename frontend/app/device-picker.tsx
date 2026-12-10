@@ -57,7 +57,7 @@ export function DevicePicker({ date, start, end, lessons, devices }: Props) {
           required
           value={range.date}
           onChange={(e) => changeRange({ date: e.target.value })}
-          className="rounded border p-2"
+          className="field"
         />
       </label>
 
@@ -71,7 +71,7 @@ export function DevicePicker({ date, start, end, lessons, devices }: Props) {
               changeRange({ start: hhmm(lesson.starts_time), end: hhmm(lesson.ends_time) });
             }
           }}
-          className="rounded border p-2"
+          className="field"
         >
           <option value="">Vaba aeg</option>
           {lessons.map((l) => (
@@ -91,7 +91,7 @@ export function DevicePicker({ date, start, end, lessons, devices }: Props) {
             required
             value={range.start}
             onChange={(e) => changeRange({ start: e.target.value })}
-            className="rounded border p-2"
+            className="field"
           />
         </label>
         <label className="flex flex-1 flex-col gap-1">
@@ -102,19 +102,19 @@ export function DevicePicker({ date, start, end, lessons, devices }: Props) {
             required
             value={range.end}
             onChange={(e) => changeRange({ end: e.target.value })}
-            className="rounded border p-2"
+            className="field"
           />
         </label>
       </div>
 
       {!rangeIsValid ? (
-        <p>
+        <p className="hint">
           {range.start && range.end && range.start >= range.end
             ? "Lõpuaeg peab olema hiljem kui algusaeg."
             : "Vali kuupäev ja aeg, et näha vabu seadmeid."}
         </p>
       ) : devices.length === 0 ? (
-        <p>Broneeritavaid seadmeid pole.</p>
+        <p className="hint">Broneeritavaid seadmeid pole.</p>
       ) : (
         <>
           <label className="flex flex-col gap-1">
@@ -124,7 +124,7 @@ export function DevicePicker({ date, start, end, lessons, devices }: Props) {
               required
               value={deviceId}
               onChange={(e) => setDeviceId(e.target.value)}
-              className="rounded border p-2"
+              className="field"
             >
               <option value="" disabled>
                 Vali seade
@@ -137,6 +137,13 @@ export function DevicePicker({ date, start, end, lessons, devices }: Props) {
             </select>
           </label>
 
+          {/* The chosen device's availability in large type, readable at a glance. */}
+          {device && (
+            <p className="text-lg">
+              <span className="font-semibold">{device.free_quantity}</span> / {device.total_quantity} vaba
+            </p>
+          )}
+
           {device && !isSingleObject && (
             <label className="flex flex-col gap-1">
               Kogus
@@ -148,22 +155,22 @@ export function DevicePicker({ date, start, end, lessons, devices }: Props) {
                 max={device.total_quantity}
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
-                className="rounded border p-2"
+                className="field"
               />
             </label>
           )}
 
           {device && wanted > device.free_quantity && (
-            <p role="alert" className="text-red-600">
+            <p role="alert" className="notice-error">
               {device.free_quantity === 0
                 ? "Sel ajal pole ühtegi vaba."
                 : `Sel ajal on vaba ainult ${device.free_quantity}.`}
             </p>
           )}
 
-          {state.error && <p role="alert" className="text-red-600">{state.error}</p>}
-          {state.success && <p role="status" className="text-green-700">Broneering tehtud.</p>}
-          <button disabled={pending || !device} className="rounded bg-black px-4 py-2 text-white disabled:opacity-50 dark:bg-white dark:text-black">
+          {state.error && <p role="alert" className="notice-error">{state.error}</p>}
+          {state.success && <p role="status" className="notice-success">Broneering tehtud.</p>}
+          <button disabled={pending || !device} className="btn-primary">
             {pending ? "Broneerin…" : "Broneeri"}
           </button>
         </>

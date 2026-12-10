@@ -85,11 +85,11 @@ async function MyBookings() {
 
   return (
     <>
-      {isAdmin && <p>Admin: näed ja saad muuta kõigi õpetajate broneeringuid.</p>}
+      {isAdmin && <p className="hint">Admin: näed ja saad muuta kõigi õpetajate broneeringuid.</p>}
       {seriesList.length === 0 ? (
         <p>
           Broneeringuid pole.{" "}
-          <Link href="/" className="underline">
+          <Link href="/" className="link">
             Broneeri seade
           </Link>
         </p>
@@ -105,12 +105,9 @@ async function MyBookings() {
 
 export default function MyBookingsPage() {
   return (
-    <main className="flex flex-col gap-4 p-8">
-      <Link href="/" className="underline">
-        Avalehele
-      </Link>
-      <h1 className="text-2xl font-semibold">Minu broneeringud</h1>
-      <Suspense fallback={<p>Laen…</p>}>
+    <main className="page">
+      <h1 className="page-title">Minu broneeringud</h1>
+      <Suspense fallback={<p className="hint">Laen…</p>}>
         <MyBookings />
       </Suspense>
     </main>

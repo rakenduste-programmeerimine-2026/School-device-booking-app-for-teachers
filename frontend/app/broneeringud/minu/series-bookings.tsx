@@ -36,8 +36,8 @@ const tallinnTime = new Intl.DateTimeFormat("et-EE", {
   hour: "2-digit",
   minute: "2-digit",
 });
-const input = "rounded border px-2 py-1";
-const button = "rounded border px-3 py-1";
+const input = "field";
+const button = "btn-secondary";
 
 export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; lessons: Lesson[]; isAdmin: boolean }) {
   const router = useRouter();
@@ -153,7 +153,7 @@ export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; l
     : ["one", "following", "series", ...(selected.length > 0 ? (["selected"] as const) : [])];
 
   return (
-    <details className="rounded border p-3">
+    <details className="card">
       <summary className="cursor-pointer font-semibold">
         {series.deviceName} · {tallinnDay.format(new Date(first.startsAt))} – {tallinnDay.format(new Date(last.startsAt))} ·{" "}
         {upcoming.length} tulevast / {series.bookings.length} kokku
@@ -161,7 +161,7 @@ export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; l
       </summary>
 
       <div className="mt-3 flex flex-col gap-3">
-        {message && <p role="status" className="text-green-700">{message}</p>}
+        {message && <p role="status" className="notice-success">{message}</p>}
         {selected.length > 0 && (
           <button
             type="button"
@@ -173,69 +173,71 @@ export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; l
           </button>
         )}
 
-        <table className="text-left">
-          <thead>
-            <tr>
-              <th className="pr-2">
-                {upcoming.length > 0 && (
-                  <input
-                    type="checkbox"
-                    aria-label="Vali kõik tulevased"
-                    checked={allSelected}
-                    onChange={(e) => setSelected(e.target.checked ? upcoming.map((b) => b.id) : [])}
-                  />
-                )}
-              </th>
-              <th className="pr-4">Kuupäev</th>
-              <th className="pr-4">Kellaaeg</th>
-              <th className="pr-4">Kogus</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {series.bookings.map((b) => (
-              <tr key={b.id} className={b.isPast ? "text-gray-500" : anchor?.id === b.id ? "font-semibold" : undefined}>
-                <td className="pr-2">
-                  {!b.isPast && (
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th className="w-8">
+                  {upcoming.length > 0 && (
                     <input
                       type="checkbox"
-                      aria-label={`Vali ${tallinnDay.format(new Date(b.startsAt))}`}
-                      checked={selected.includes(b.id)}
-                      onChange={(e) => toggle(b.id, e.target.checked)}
+                      aria-label="Vali kõik tulevased"
+                      checked={allSelected}
+                      onChange={(e) => setSelected(e.target.checked ? upcoming.map((b) => b.id) : [])}
                     />
                   )}
-                </td>
-                <td className="pr-4">{tallinnDay.format(new Date(b.startsAt))}</td>
-                <td className="whitespace-nowrap pr-4">
-                  {tallinnTime.format(new Date(b.startsAt))}–{tallinnTime.format(new Date(b.endsAt))}
-                </td>
-                <td className="pr-4">
-                  {b.quantity}
-                  {conflicts.has(b.id) && (
-                    <span className="ml-2 text-red-600">konflikt, vabu {conflicts.get(b.id)}</span>
-                  )}
-                </td>
-                <td>
-                  {/* Teachers never see an edit control on a past booking; admins may correct one. */}
-                  {!b.isPast ? (
-                    <button type="button" className="underline" onClick={() => open(b, "one")}>
-                      Muuda
-                    </button>
-                  ) : isAdmin ? (
-                    <button type="button" className="underline" onClick={() => open(b, "one")}>
-                      Paranda
-                    </button>
-                  ) : (
-                    "möödunud"
-                  )}
-                </td>
+                </th>
+                <th>Kuupäev</th>
+                <th>Kellaaeg</th>
+                <th>Kogus</th>
+                <th />
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {series.bookings.map((b) => (
+                <tr key={b.id} className={b.isPast ? "text-muted" : anchor?.id === b.id ? "font-semibold" : undefined}>
+                  <td>
+                    {!b.isPast && (
+                      <input
+                        type="checkbox"
+                        aria-label={`Vali ${tallinnDay.format(new Date(b.startsAt))}`}
+                        checked={selected.includes(b.id)}
+                        onChange={(e) => toggle(b.id, e.target.checked)}
+                      />
+                    )}
+                  </td>
+                  <td>{tallinnDay.format(new Date(b.startsAt))}</td>
+                  <td className="whitespace-nowrap">
+                    {tallinnTime.format(new Date(b.startsAt))}–{tallinnTime.format(new Date(b.endsAt))}
+                  </td>
+                  <td>
+                    {b.quantity}
+                    {conflicts.has(b.id) && (
+                      <span className="ml-2 font-semibold text-danger">konflikt, vabu {conflicts.get(b.id)}</span>
+                    )}
+                  </td>
+                  <td>
+                    {/* Teachers never see an edit control on a past booking; admins may correct one. */}
+                    {!b.isPast ? (
+                      <button type="button" className="link" onClick={() => open(b, "one")}>
+                        Muuda
+                      </button>
+                    ) : isAdmin ? (
+                      <button type="button" className="link" onClick={() => open(b, "one")}>
+                        Paranda
+                      </button>
+                    ) : (
+                      "möödunud"
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         {anchor && (
-          <section className="flex flex-col gap-3 rounded border p-3" aria-label="Muuda broneeringuid">
+          <section className="card flex flex-col gap-3" aria-label="Muuda broneeringuid">
             <h3 ref={panelHeading} tabIndex={-1} className="font-semibold">
               {anchor.isPast ? "Paranda möödunud broneeringut" : "Muuda või kustuta"}:{" "}
               {tallinnDay.format(new Date(anchor.startsAt))}
@@ -286,12 +288,12 @@ export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; l
               )}
             </div>
 
-            {error && <p role="alert" className="text-red-600">{error}</p>}
-            <div className="flex gap-2">
-              <button type="button" disabled={pending} className={button} onClick={save}>
+            {error && <p role="alert" className="notice-error">{error}</p>}
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={pending} className="btn-primary" onClick={save}>
                 {pending && running === "save" ? "Salvestan…" : "Salvesta muudatus"}
               </button>
-              <button type="button" disabled={pending} className={`${button} text-red-700`} onClick={() => setConfirmingDelete(true)}>
+              <button type="button" disabled={pending} className="btn-danger" onClick={() => setConfirmingDelete(true)}>
                 {pending && running === "delete" ? "Kustutan…" : "Kustuta"}
               </button>
               <button type="button" disabled={pending} className={button} onClick={() => setAnchor(null)}>

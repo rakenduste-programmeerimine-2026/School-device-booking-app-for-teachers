@@ -37,15 +37,15 @@ export function ConfirmDialog({ text, confirmLabel, onConfirm, onCancel }: Props
         e.preventDefault();
         onCancel();
       }}
-      className="m-auto max-w-sm rounded border p-4 backdrop:bg-black/40"
+      className="card m-auto max-w-sm bg-background text-foreground backdrop:bg-black/50"
     >
       <p>{text}</p>
       <div className="mt-4 flex justify-end gap-2">
         {/* Cancel first and focused by default, so Enter does not delete by accident. */}
-        <button type="button" autoFocus className="rounded border px-3 py-1" onClick={onCancel}>
+        <button type="button" autoFocus className="btn-secondary" onClick={onCancel}>
           Loobu
         </button>
-        <button type="button" className="rounded border px-3 py-1 text-red-700" onClick={onConfirm}>
+        <button type="button" className="btn-danger" onClick={onConfirm}>
           {confirmLabel}
         </button>
       </div>

@@ -21,8 +21,8 @@ import {
 } from "./actions";
 import { SubmitButton } from "../submit-button";
 
-const input = "rounded border px-2 py-1";
-const button = "rounded border px-3 py-1";
+const input = "field";
+const button = "btn-secondary";
 
 const periodKinds = [
   ["break", "Koolivaheaeg"],
@@ -122,21 +122,21 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
     <>
       {/* Sticky because the forms are far down the page and the message would scroll out of view. */}
       {typeof error === "string" && (
-        <p role="alert" className="sticky top-0 z-10 border border-red-600 bg-background p-2 text-red-600">
+        <p role="alert" className="notice-error sticky top-0 z-10">
           {Object.hasOwn(errorMessages, error) ? errorMessages[error] : errorMessages.default}
         </p>
       )}
       {typeof saved === "string" && typeof error !== "string" && (
-        <p key={saved} role="status" className="sticky top-0 z-10 border border-green-700 bg-background p-2 text-green-700">
+        <p key={saved} role="status" className="notice-success sticky top-0 z-10">
           Salvestatud.
         </p>
       )}
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">Seadmed</h2>
+      <section className="card flex flex-col gap-3">
+        <h2 className="section-title">Seadmed</h2>
         {devices?.map((device) => (
           <div key={device.id} className="flex flex-wrap items-center gap-2">
-            <form action={updateDevice} className="flex gap-2">
+            <form action={updateDevice} className="flex flex-wrap gap-2">
               <input type="hidden" name="id" value={device.id} />
               <input name="name" defaultValue={device.name} aria-label="Nimi" required className={input} />
               <input
@@ -155,10 +155,10 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
               <input type="hidden" name="archive" value={device.archived_at ? "0" : "1"} />
               <SubmitButton className={button} pendingText="Salvestan…">{device.archived_at ? "Taasta" : "Arhiveeri"}</SubmitButton>
             </form>
-            {device.archived_at && <span className="text-sm text-gray-500">arhiveeritud</span>}
+            {device.archived_at && <span className="hint">arhiveeritud</span>}
           </div>
         ))}
-        <form action={addDevice} className="flex gap-2">
+        <form action={addDevice} className="flex flex-wrap gap-2">
           <input name="name" placeholder="Uus seade" aria-label="Uue seadme nimi" required className={input} />
           <input
             name="quantity"
@@ -169,12 +169,12 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
             required
             className={`${input} w-20`}
           />
-          <SubmitButton className={button} pendingText="Lisan…">Lisa seade</SubmitButton>
+          <SubmitButton className="btn-primary" pendingText="Lisan…">Lisa seade</SubmitButton>
         </form>
       </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">Lubatud e-postid</h2>
+      <section className="card flex flex-col gap-3">
+        <h2 className="section-title">Lubatud e-postid</h2>
         {emails?.map((entry) => (
           <form key={entry.email} action={removeAllowedEmail} className="flex items-center gap-2">
             <input type="hidden" name="email" value={entry.email} />
@@ -182,7 +182,7 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
               {entry.email} ({entry.role === "admin" ? "admin" : "õpetaja"})
             </span>
             <SubmitButton
-              className={button}
+              className="btn-danger"
               pendingText="Eemaldan…"
               confirmText={`Kas eemaldada ${entry.email} lubatud kasutajate nimekirjast? Ta ei saa enam sisse logida.`}
             >
@@ -190,20 +190,20 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
             </SubmitButton>
           </form>
         ))}
-        <form action={addAllowedEmail} className="flex gap-2">
+        <form action={addAllowedEmail} className="flex flex-wrap gap-2">
           <input name="email" type="email" placeholder="e-post" aria-label="E-post" required className={input} />
           <select name="role" aria-label="Roll" className={input}>
             <option value="teacher">õpetaja</option>
             <option value="admin">admin</option>
           </select>
-          <SubmitButton className={button} pendingText="Lisan…">Lisa e-post</SubmitButton>
+          <SubmitButton className="btn-primary" pendingText="Lisan…">Lisa e-post</SubmitButton>
         </form>
       </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">Õppeaasta ja õppetöövabad ajad</h2>
+      <section className="card flex flex-col gap-3">
+        <h2 className="section-title">Õppeaasta ja õppetöövabad ajad</h2>
         {schoolYears?.map((year) => (
-          <div key={year.id} className="flex flex-col gap-2 border-l-2 pl-3">
+          <div key={year.id} className="flex flex-col gap-2 border-l-2 border-border pl-3">
             <form action={updateSchoolYear} className="flex flex-wrap items-center gap-2">
               <input type="hidden" name="id" value={year.id} />
               <span>Õppeaasta</span>
@@ -236,7 +236,7 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
                 <form action={deleteNonTeachingPeriod}>
                   <input type="hidden" name="id" value={period.id} />
                   <SubmitButton
-                    className={button}
+                    className="btn-danger"
                     pendingText="Kustutan…"
                     confirmText={`Kas kustutada „${period.name}“? Uued sarjad ei jäta seda aega enam vahele.`}
                   >
@@ -248,7 +248,7 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
             <form action={addNonTeachingPeriod} className="flex flex-wrap gap-2">
               <input type="hidden" name="school_year_id" value={year.id} />
               <PeriodFields />
-              <SubmitButton className={button} pendingText="Lisan…">Lisa periood</SubmitButton>
+              <SubmitButton className="btn-primary" pendingText="Lisan…">Lisa periood</SubmitButton>
             </form>
           </div>
         ))}
@@ -256,15 +256,15 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
           <span>Uus õppeaasta</span>
           <input name="starts_on" type="date" aria-label="Uue õppeaasta algus" required className={input} />
           <input name="ends_on" type="date" aria-label="Uue õppeaasta lõpp" required className={input} />
-          <SubmitButton className={button} pendingText="Lisan…">Lisa õppeaasta</SubmitButton>
+          <SubmitButton className="btn-primary" pendingText="Lisan…">Lisa õppeaasta</SubmitButton>
         </form>
       </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-xl font-semibold">Koolitunnid</h2>
+      <section className="card flex flex-col gap-3">
+        <h2 className="section-title">Koolitunnid</h2>
         {lessons?.map((lesson) => (
           <div key={lesson.id} className="flex flex-wrap items-center gap-2">
-            <form action={updateLessonPeriod} className="flex gap-2">
+            <form action={updateLessonPeriod} className="flex flex-wrap gap-2">
               <input type="hidden" name="id" value={lesson.id} />
               <LessonFields lesson={lesson} />
               <SubmitButton className={button} pendingText="Salvestan…">Salvesta</SubmitButton>
@@ -272,7 +272,7 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
             <form action={deleteLessonPeriod}>
               <input type="hidden" name="id" value={lesson.id} />
               <SubmitButton
-                className={button}
+                className="btn-danger"
                 pendingText="Kustutan…"
                 confirmText={`Kas kustutada ${lesson.lesson_number}. tund? Olemasolevad broneeringud jäävad alles.`}
               >
@@ -281,9 +281,9 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
             </form>
           </div>
         ))}
-        <form action={addLessonPeriod} className="flex gap-2">
+        <form action={addLessonPeriod} className="flex flex-wrap gap-2">
           <LessonFields />
-          <SubmitButton className={button} pendingText="Lisan…">Lisa tund</SubmitButton>
+          <SubmitButton className="btn-primary" pendingText="Lisan…">Lisa tund</SubmitButton>
         </form>
       </section>
     </>
@@ -292,15 +292,12 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
 
 export default function AdminPage({ searchParams }: PageProps<"/haldus">) {
   return (
-    <main className="flex flex-col gap-6 p-8">
-      <Link href="/" className="underline">
-        Avalehele
-      </Link>
-      <h1 className="text-2xl font-semibold">Haldus</h1>
-      <Link href="/haldus/ajalugu" className="underline">
+    <main className="page">
+      <h1 className="page-title">Haldus</h1>
+      <Link href="/haldus/ajalugu" className="link self-start">
         Broneeringute muudatuste ajalugu
       </Link>
-      <Suspense fallback={<p>Laen…</p>}>
+      <Suspense fallback={<p className="hint">Laen…</p>}>
         <Admin searchParams={searchParams} />
       </Suspense>
     </main>
