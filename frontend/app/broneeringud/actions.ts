@@ -83,21 +83,8 @@ export async function createBooking(_prev: BookingState, formData: FormData): Pr
     return typeof value === "string" ? value : "";
   };
   const date = field("date");
-  const lessonId = field("lessonId");
-  let start = field("startTime");
-  let end = field("endTime");
-
-  // A lesson only fills in the times; the booking itself stores plain timestamps.
-  if (lessonId) {
-    const { data: lesson } = await supabase
-      .from("lesson_periods")
-      .select("starts_time, ends_time")
-      .eq("id", Number(lessonId))
-      .single();
-    if (!lesson) return { error: "Koolitundi ei leitud." };
-    start = lesson.starts_time;
-    end = lesson.ends_time;
-  }
+  const start = field("startTime");
+  const end = field("endTime");
   if (!date || !start || !end) return { error: "Vali kuupäev ja ajad." };
 
   // Malformed input (e.g. "2026-13-45") makes toISOString throw; report it instead of crashing.
