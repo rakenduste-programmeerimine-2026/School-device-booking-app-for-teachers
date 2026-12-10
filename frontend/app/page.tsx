@@ -44,6 +44,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <main className="page">
       <h1 className="page-title">Broneeri seade</h1>
+      <p className="hint -mt-4">Vali aeg, seade ja kogus. Vabade seadmete arv uueneb ise.</p>
       <Suspense fallback={<p className="hint">Laen…</p>}>
         <Picker searchParams={searchParams} />
       </Suspense>

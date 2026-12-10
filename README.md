@@ -121,10 +121,11 @@ Probleemid:
 - Leht töötab telefoni (umbes 375 px) ja arvuti laiusel. Laiad tabelid keritakse telefonis küljele.
 
 ### Seadme ja koguse valik (avaleht)
-- Õpetaja valib kuupäeva ja koolitunni (algus- ja lõpuaeg täituvad ise) või sisestab algus- ja lõpuaja vabalt.
-- Seadmete valikus on iga seadme juures vaba ja kogu kogus valitud ajal, näiteks "Sülearvuti – 12 / 30 vaba". Valitud seadme vaba kogus on näha ka suurelt valiku all. Arhiveeritud seadmeid valikus ei ole.
-- Üksikobjekti (koguarv 1, näiteks 3D-printer) puhul koguse välja ei näidata.
-- Kui soovitud kogus on suurem kui vaba kogus, näidatakse hoiatust. Nupp "Broneeri" (nähtav, kui kuupäev, aeg ja seade on valitud) salvestab broneeringu ja näitab vea või teate "Broneering tehtud.".
+- Leht on kolme nummerdatud sammuna: 1. Millal? 2. Mis seade? 3. Mitu?
+- Õpetaja valib kuupäeva ja koolitunni nupuga (nupul on tunni number ja kellaajad; algus- ja lõpuaeg täituvad ise) või valib "Muu aeg" ning sisestab algus- ja lõpuaja vabalt.
+- Kõik seadmed on korraga näha kaartidena, igal kaardil vaba ja kogu kogus valitud ajal suurelt, näiteks "12 / 30 vaba". Täis seade on hall, kirjaga "Pole vaba", ja seda valida ei saa. Arhiveeritud seadmeid ei näidata.
+- Kogust muudetakse nuppudega − ja + või sisestades. Üksikobjekti (koguarv 1, näiteks 3D-printer) puhul koguse sammu ei näidata.
+- Kui soovitud kogus on suurem kui vaba kogus, näidatakse hoiatust. Nupp "Broneeri", millel on kirjas kogus ja seade (näiteks "Broneeri 5 × Sülearvuti"), salvestab broneeringu ja näitab vea või teate "Broneering tehtud.".
 - Saadavus arvutatakse iga päringu ajal uuesti ega tule vahemälust.
 - Tumedas teemas on kuupäeva- ja kellaajavälja ikoonid heledad (`color-scheme: dark`).
 - Vaba kogus uueneb ise: leht tellib Supabase Realtime'i kaudu tabeli `bookings` muudatused (Postgres Changes) ja iga sündmuse peale arvutab server saadavuse uuesti. Kui keegi teine broneerib samal ajal, muutub "X / Y vaba" ilma lehte värskendamata. Sündmuse sisu ei kasutata, numbrid tulevad alati serverist.
