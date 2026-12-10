@@ -164,7 +164,7 @@ Probleemid:
 - Koolitunnid: admin muudab tunni numbrit, algus- ja lõpuaega, lisab ja kustutab tunde. Muudatus mõjutab ainult seda, mis kellaajad tunni valimisel täituvad; olemasolevad broneeringud ei muutu.
 - E-posti eemaldamine, perioodi kustutamine ja tunni kustutamine küsivad enne kinnitust samas lehe sees avanevas aknas, mis ütleb, mida eemaldatakse.
 - Serveritoimingud: `addSchoolYear`, `updateSchoolYear`, `addNonTeachingPeriod`, `updateNonTeachingPeriod`, `deleteNonTeachingPeriod` (liik `break`, `public_holiday` või `day_off`), `addLessonPeriod`, `updateLessonPeriod`, `deleteLessonPeriod`.
-- Serveritoimingud on failis `frontend/app/haldus/actions.ts`; veateated tulevad aadressi parameetriga `?error=`.
+- Serveritoimingud on failis `frontend/app/haldus/actions.ts`; veateated tulevad aadressi parameetriga `?error=`. Õnnestunud salvestuse järel suunatakse aadressile `?saved=<aeg>` (iga kord uus väärtus) ja leht näitab teadet "Salvestatud.". Kui muudetavat või kustutatavat kirjet enam pole, näidatakse veateadet.
 
 ### Muudatuste ajalugu (leht `/haldus/ajalugu`)
 - Halduse lehel on link "Broneeringute muudatuste ajalugu". Leht näitab tabelist `booking_changes` iga muudatuse aega (Tallinna aja järgi), tegijat (nimi ja e-post), toimingut (Lisatud, Muudetud, Kustutatud), broneeringu ja sarja numbrit ning broneeringu andmeid enne ja pärast (seade, kuupäev, kellaaeg, kogus).

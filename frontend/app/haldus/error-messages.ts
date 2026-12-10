@@ -8,6 +8,7 @@ export const errorMessages: Record<string, string> = {
   "23503": "Valitud õppeaastat ei leitud.",
   "22007": "Kuupäev või kellaaeg on puudu või vigane.",
   "22008": "Kuupäev või kellaaeg on puudu või vigane.",
+  not_found: "Midagi ei muudetud: kirjet ei leitud. Värskenda lehte.",
   empty_name: "Sisesta seadme nimi.",
   invalid_quantity: "Sisesta kogus, mis on vähemalt 1.",
   default: "Salvestamine ebaõnnestus.",
