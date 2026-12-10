@@ -22,7 +22,7 @@ cmd /c "docker exec -i supabase_db_School-device-booking-app-for-teachers psql -
 | Aeg | Kes | Mida teha | Mida näidata |
 |-----|-----|-----------|--------------|
 | 0:00 | Õpetaja | Logi Google'iga sisse, ava avaleht. | Seadmed ja vaba kogus (esmaspäeval 2. tunnil "10 / 30 vaba"). |
-| 0:30 | Õpetaja | Üksikbroneering (`/broneeringud/uus`): 5 tahvelarvutit. Avaleht on teises aknas lahti. | Vaba kogus uueneb ilma lehe uuendamiseta. |
+| 0:30 | Õpetaja | Üksikbroneering avalehel: 5 tahvelarvutit. Avaleht on ka teises aknas lahti. | Vaba kogus uueneb ilma lehe uuendamiseta. |
 | 1:30 | Õpetaja | Korduv broneering (`/broneeringud/sari`): 15 sülearvutit, esmaspäeviti ja kolmapäeviti, 2. tund, terve õppeaasta. | Eelvaates on vaheajad välja jäetud ja esimene esmaspäev on konflikt (20 + 15 > 30). |
 | 2:30 | Õpetaja | Jäta konfliktne kuupäev vahele ja kinnita sari. | Kõik kuupäevad kirjutatakse korraga. |
 | 3:15 | Õpetaja | `/broneeringud/minu`: kustuta sari "see ja kõik järgnevad" alates valitud kuupäevast. | Mineviku broneeringud jäävad, tulevased kaovad. |

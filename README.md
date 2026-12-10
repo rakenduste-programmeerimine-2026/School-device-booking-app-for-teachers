@@ -89,8 +89,8 @@ Probleemid:
 - Vead: `not_authenticated`, `access_revoked`, `booking_not_found`, `not_allowed`, `booking_in_past`, `invalid_scope`, `invalid_selection`, `no_bookings`, `nothing_to_change`, `invalid_quantity`, `invalid_range`, `insufficient_capacity`.
 - Serveritoimingud `updateBookings` ja `deleteBookings` (`frontend/app/broneeringud/actions.ts`) kontrollivad kasutajat `getClaims()`-iga, kutsuvad ülaltoodud funktsioone ja tõlgivad vead eestikeelseks teateks. Mahu puudumisel tagastab `updateBookings` konfliktide loetelu (`conflicts`) ja midagi ei muudeta. Kasutajaliides on lehel `/broneeringud/minu` (vt "Minu broneeringud").
 
-### Ühe broneeringu tegemine (leht `/broneeringud/uus`)
-- Õpetaja valib seadme, koguse (ühe tükina seadme puhul, nt 3D-printer, välja ei näidata), kuupäeva ning kas koolitunni või vabad algus- ja lõppajad. Koolitunni valikul salvestatakse tunni algus- ja lõpuaeg.
+### Ühe broneeringu tegemine (avaleht)
+- Üksikbroneering tehakse avalehel (vt "Seadme ja koguse valik"). Eraldi broneerimislehte pole. Koolitunni valikul salvestatakse tunni algus- ja lõpuaeg.
 - Serveritoiming `createBooking` (`frontend/app/broneeringud/actions.ts`) kutsub `create_booking`. Kellaajad tõlgitakse Tallinna kohaliku ajana (`frontend/lib/tallinn-time.ts`), nii et suve- ja talveaeg on õige.
 - Vigade korral näidatakse eestikeelset teadet, nt „Valitud ajal on vabu seadmeid ainult 5.“ Koolivaheajale võib üksikbroneeringu teha.
 
