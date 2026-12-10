@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteBookings, updateBookings, type Scope } from "../actions";
+import { ConfirmDialog } from "../../confirm-dialog";
 
 export type Booking = { id: number; startsAt: string; endsAt: string; quantity: number; isPast: boolean };
 export type Series = {
@@ -55,6 +56,7 @@ export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; l
   const [pending, startTransition] = useTransition();
   // Which request is running, so the right button says what is happening.
   const [running, setRunning] = useState<"save" | "delete">("save");
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const panelHeading = useRef<HTMLHeadingElement>(null);
 
   // The panel opens below a long table; move focus there so keyboard users land in it.
@@ -125,7 +127,7 @@ export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; l
   }
 
   function remove() {
-    if (!window.confirm(`Kas kustutada ${affectedCount()} broneeringut? Seda ei saa tagasi võtta.`)) return;
+    setConfirmingDelete(false);
     setRunning("delete");
     startTransition(async () => {
       const result = await deleteBookings(anchor!.id, scope, scope === "selected" ? selected : undefined);
@@ -289,7 +291,7 @@ export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; l
               <button type="button" disabled={pending} className={button} onClick={save}>
                 {pending && running === "save" ? "Salvestan…" : "Salvesta muudatus"}
               </button>
-              <button type="button" disabled={pending} className={`${button} text-red-700`} onClick={remove}>
+              <button type="button" disabled={pending} className={`${button} text-red-700`} onClick={() => setConfirmingDelete(true)}>
                 {pending && running === "delete" ? "Kustutan…" : "Kustuta"}
               </button>
               <button type="button" disabled={pending} className={button} onClick={() => setAnchor(null)}>
@@ -298,6 +300,16 @@ export function SeriesBookings({ series, lessons, isAdmin }: { series: Series; l
             </div>
           </section>
         )}
+        <ConfirmDialog
+          text={
+            confirmingDelete
+              ? `Kas kustutada ${affectedCount()} broneeringut (${series.deviceName})? Seda ei saa tagasi võtta.`
+              : null
+          }
+          confirmLabel="Kustuta"
+          onConfirm={remove}
+          onCancel={() => setConfirmingDelete(false)}
+        />
       </div>
     </details>
   );

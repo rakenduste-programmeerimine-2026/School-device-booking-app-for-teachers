@@ -151,7 +151,7 @@ Probleemid:
 - Admin näeb kõigi õpetajate sarju koos broneerija nimega ja saab neid muuta.
 - Tuleva broneeringu juures "Muuda" avab paneeli, kus valitakse ulatus: ainult see broneering, see ja kõik järgmised, terve sari (ainult tulevased) või valitud kuupäevad (kui linnukesega on midagi valitud). Nupp "Muuda või kustuta valitud" avab sama paneeli valitud kuupäevadega.
 - Muutmisel saab anda uue koguse (ühe tükina seadme puhul koguse välja pole) ja/või uue aja (koolitund või vaba algus- ja lõpuaeg). Tühi väli jätab vana väärtuse. Kui mõnel kuupäeval pole piisavalt vabu seadmeid, ei muudeta midagi ja nende kuupäevade juures näidatakse vaba kogust.
-- Kustutamine küsib enne kinnitust koos kustutatavate broneeringute arvuga.
+- Kustutamine küsib kinnitust lehe sees avanevas aknas, kus on seade ja kustutatavate broneeringute arv. Vaikimisi on fookus nupul "Loobu", Esc sulgeb akna ja fookus naaseb nupule, mis akna avas.
 - Möödunud broneeringud on hallid ja neid ei saa valida. Ainult admin näeb nende juures nuppu "Paranda", mis muudab või kustutab ainult selle ühe broneeringu; muudatus jääb ajalukku. Õpetajale seda valikut ei kuvata.
 - Leht uueneb ise, kui broneeringud muutuvad (Realtime), ja andmed loetakse iga päringu ajal uuesti. Broneeringud loetakse 1000 kaupa, nii et suur nimekiri ei lõigu ära.
 
@@ -162,6 +162,7 @@ Probleemid:
 - Õppeaasta ja õppetöövabad ajad: admin muudab õppeaasta algus- ja lõppkuupäeva ning lisab uue õppeaasta. Iga õppeaasta all saab lisada, muuta ja kustutada koolivaheaegu, riigipühi ja õppetöövabu päevi (liik, nimi, algus- ja lõppkuupäev, mõlemad kaasa arvatud). Kattuva õppeaasta või vale kuupäevade järjekorra korral näidatakse veateadet.
 - Õppeaastat lehelt ei kustutata, sest see kustutaks ka kõik selle perioodid. Toiming `deleteSchoolYear` on olemas, aga lehel nuppu pole.
 - Koolitunnid: admin muudab tunni numbrit, algus- ja lõpuaega, lisab ja kustutab tunde. Muudatus mõjutab ainult seda, mis kellaajad tunni valimisel täituvad; olemasolevad broneeringud ei muutu.
+- E-posti eemaldamine, perioodi kustutamine ja tunni kustutamine küsivad enne kinnitust samas lehe sees avanevas aknas, mis ütleb, mida eemaldatakse.
 - Serveritoimingud: `addSchoolYear`, `updateSchoolYear`, `addNonTeachingPeriod`, `updateNonTeachingPeriod`, `deleteNonTeachingPeriod` (liik `break`, `public_holiday` või `day_off`), `addLessonPeriod`, `updateLessonPeriod`, `deleteLessonPeriod`.
 - Serveritoimingud on failis `frontend/app/haldus/actions.ts`; veateated tulevad aadressi parameetriga `?error=`.
 
