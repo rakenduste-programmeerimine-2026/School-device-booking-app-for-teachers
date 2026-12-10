@@ -11,10 +11,16 @@ const field = (formData: FormData, name: string) => {
 
 // The URL carries a key, not text, so a crafted link cannot show an admin a made-up message.
 async function finish(error: { code?: string; message: string } | null) {
-  // The page shows "Salvestatud." for ?saved=1, so the admin knows the change went through.
-  if (!error) redirect("/haldus?saved=1");
+  // The page shows "Salvestatud." for ?saved, so the admin knows the change went through.
+  // The value is unique per save, so a second save shows a new message instead of the old one.
+  if (!error) redirect(`/haldus?saved=${Date.now()}`);
   const key = error.code && error.code in errorMessages ? error.code : error.message in errorMessages ? error.message : "default";
   redirect(`/haldus?error=${key}`);
+}
+
+// An update or delete that matches no row has no error, e.g. another admin already removed it.
+async function finishChange({ data, error }: { data: unknown[] | null; error: Parameters<typeof finish>[0] }) {
+  return finish(error ?? (data?.length ? null : { message: "not_found" }));
 }
 
 // A device quantity is a whole number of at least 1; NaN or 2.5 would only fail in the database.
@@ -47,21 +53,23 @@ export async function updateDevice(formData: FormData) {
   if (!field(formData, "name")) return finish({ message: "empty_name" });
   const quantity = quantityOf(formData);
   if (!quantity) return finish({ message: "invalid_quantity" });
-  const { error } = await supabase
+  const result = await supabase
     .from("device_types")
     .update({ name: field(formData, "name"), total_quantity: quantity })
-    .eq("id", Number(field(formData, "id")));
-  return finish(error);
+    .eq("id", Number(field(formData, "id")))
+    .select("id");
+  return finishChange(result);
 }
 
 // Devices are archived, never deleted, so their old bookings keep a device to point at.
 export async function setDeviceArchived(formData: FormData) {
   const supabase = await adminClient();
-  const { error } = await supabase
+  const result = await supabase
     .from("device_types")
     .update({ archived_at: field(formData, "archive") === "1" ? new Date().toISOString() : null })
-    .eq("id", Number(field(formData, "id")));
-  return finish(error);
+    .eq("id", Number(field(formData, "id")))
+    .select("id");
+  return finishChange(result);
 }
 
 export async function addAllowedEmail(formData: FormData) {
@@ -75,8 +83,8 @@ export async function addAllowedEmail(formData: FormData) {
 
 export async function removeAllowedEmail(formData: FormData) {
   const supabase = await adminClient();
-  const { error } = await supabase.from("allowed_emails").delete().eq("email", field(formData, "email"));
-  return finish(error);
+  const result = await supabase.from("allowed_emails").delete().eq("email", field(formData, "email")).select("email");
+  return finishChange(result);
 }
 
 const id = (formData: FormData) => Number(field(formData, "id"));
@@ -107,15 +115,15 @@ export async function addSchoolYear(formData: FormData) {
 
 export async function updateSchoolYear(formData: FormData) {
   const supabase = await adminClient();
-  const { error } = await supabase.from("school_years").update(schoolYearFields(formData)).eq("id", id(formData));
-  return finish(error);
+  const result = await supabase.from("school_years").update(schoolYearFields(formData)).eq("id", id(formData)).select("id");
+  return finishChange(result);
 }
 
 // Deleting a year also deletes its non-teaching periods (on delete cascade).
 export async function deleteSchoolYear(formData: FormData) {
   const supabase = await adminClient();
-  const { error } = await supabase.from("school_years").delete().eq("id", id(formData));
-  return finish(error);
+  const result = await supabase.from("school_years").delete().eq("id", id(formData)).select("id");
+  return finishChange(result);
 }
 
 export async function addNonTeachingPeriod(formData: FormData) {
@@ -126,14 +134,14 @@ export async function addNonTeachingPeriod(formData: FormData) {
 
 export async function updateNonTeachingPeriod(formData: FormData) {
   const supabase = await adminClient();
-  const { error } = await supabase.from("non_teaching_periods").update(periodFields(formData)).eq("id", id(formData));
-  return finish(error);
+  const result = await supabase.from("non_teaching_periods").update(periodFields(formData)).eq("id", id(formData)).select("id");
+  return finishChange(result);
 }
 
 export async function deleteNonTeachingPeriod(formData: FormData) {
   const supabase = await adminClient();
-  const { error } = await supabase.from("non_teaching_periods").delete().eq("id", id(formData));
-  return finish(error);
+  const result = await supabase.from("non_teaching_periods").delete().eq("id", id(formData)).select("id");
+  return finishChange(result);
 }
 
 export async function addLessonPeriod(formData: FormData) {
@@ -144,12 +152,12 @@ export async function addLessonPeriod(formData: FormData) {
 
 export async function updateLessonPeriod(formData: FormData) {
   const supabase = await adminClient();
-  const { error } = await supabase.from("lesson_periods").update(lessonFields(formData)).eq("id", id(formData));
-  return finish(error);
+  const result = await supabase.from("lesson_periods").update(lessonFields(formData)).eq("id", id(formData)).select("id");
+  return finishChange(result);
 }
 
 export async function deleteLessonPeriod(formData: FormData) {
   const supabase = await adminClient();
-  const { error } = await supabase.from("lesson_periods").delete().eq("id", id(formData));
-  return finish(error);
+  const result = await supabase.from("lesson_periods").delete().eq("id", id(formData)).select("id");
+  return finishChange(result);
 }

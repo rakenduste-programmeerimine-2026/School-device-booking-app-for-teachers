@@ -126,8 +126,8 @@ async function Admin({ searchParams }: Pick<PageProps<"/haldus">, "searchParams"
           {Object.hasOwn(errorMessages, error) ? errorMessages[error] : errorMessages.default}
         </p>
       )}
-      {saved === "1" && typeof error !== "string" && (
-        <p role="status" className="sticky top-0 z-10 border border-green-700 bg-background p-2 text-green-700">
+      {typeof saved === "string" && typeof error !== "string" && (
+        <p key={saved} role="status" className="sticky top-0 z-10 border border-green-700 bg-background p-2 text-green-700">
           Salvestatud.
         </p>
       )}
